@@ -1,241 +1,760 @@
-
+html
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en" class="dark scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>XERO ORP - Open World</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#171329;color:white;font-family:Arial}
-canvas{display:block}
-#hud{position:absolute;inset:0;pointer-events:none}
-#logo{position:absolute;top:18px;left:18px;font-size:25px;font-weight:900;letter-spacing:5px;text-shadow:0 2px 12px #a45cff}
-#mission{position:absolute;top:65px;left:18px;background:#171329cc;padding:12px 16px;border:1px solid #b47cff;border-radius:12px}
-#speed{position:absolute;right:20px;bottom:25px;font-size:30px;font-weight:bold;text-shadow:0 2px 10px black}
-#map{position:absolute;right:15px;top:15px;width:125px;height:125px;border:2px solid #d99cff;border-radius:50%;background:#222;opacity:.9}
-#start{position:absolute;inset:0;background:linear-gradient(145deg,#211333,#75417e,#ed899d);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
-#start h1{font-size:60px;letter-spacing:10px;margin:10px}
-#start button{background:#d58aff;border:0;border-radius:30px;padding:16px 40px;font-weight:bold;font-size:18px;color:#20132b}
-#controls{position:absolute;bottom:25px;left:20px;right:20px;display:flex;justify-content:space-between;pointer-events:none}
-.group{display:flex;gap:10px;pointer-events:auto}
-.control{width:65px;height:65px;border-radius:50%;border:2px solid #fff9;background:#36234dbb;color:white;font-size:23px;touch-action:none}
-#hint{position:absolute;bottom:105px;left:20px;color:white;text-shadow:0 2px 5px black;font-size:12px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PFP Community — Discord Hub & Avatar Showcase</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0d12',
+            surface: '#13161f',
+            card: '#181c28',
+            blurple: {
+              DEFAULT: '#5865F2',
+              hover: '#4752C4',
+              glow: 'rgba(88, 101, 242, 0.35)',
+            },
+            cyanAccent: '#22d3ee',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0d12;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background */
+    .bg-grid-pattern {
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Glassmorphism styling */
+    .glass-panel {
+      background: rgba(24, 28, 40, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-panel-hover {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel-hover:hover {
+      border-color: rgba(88, 101, 242, 0.45);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 24px -4px rgba(88, 101, 242, 0.22);
+    }
+
+    /* Discord-style mention badges */
+    .discord-mention {
+      background-color: rgba(88, 101, 242, 0.22);
+      color: #c9cdfb;
+      border: 1px solid rgba(88, 101, 242, 0.4);
+      transition: all 0.2s ease;
+    }
+    .discord-mention:hover {
+      background-color: #5865F2;
+      color: #ffffff;
+    }
+
+    /* Primary Discord CTA glow */
+    .btn-blurple {
+      background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+      box-shadow: 0 8px 24px -4px rgba(88, 101, 242, 0.48);
+      transition: all 0.2s ease;
+    }
+    .btn-blurple:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -2px rgba(88, 101, 242, 0.68);
+      filter: brightness(1.06);
+    }
+    .btn-blurple:active {
+      transform: translateY(0px);
+    }
+  </style>
 </head>
-<body>
-<div id="start">
- <div>
-  <h1>XERO</h1>
-  <p>OPEN WORLD CRIME SIMULATOR</p>
-  <p>Explore • Drive • Discover</p>
-  <button id="play">START GAME</button>
- </div>
-</div>
-<div id="hud">
- <div id="logo">XERO ORP</div>
- <div id="mission">MISSION 01<br>Ga naar het paarse checkpoint</div>
- <canvas id="map" width="250" height="250"></canvas>
- <div id="speed">0 KM/H</div>
- <div id="hint">WASD / pijltjes om te rijden</div>
- <div id="controls">
-  <div class="group">
-   <button class="control" id="left">◀</button>
-   <button class="control" id="right">▶</button>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-blurple selection:text-white">
+
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-36 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-blurple/20 blur-[130px] animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-40 w-[450px] h-[450px] rounded-full bg-cyan-500/10 blur-[120px]"></div>
+    <div class="absolute bottom-0 -left-32 w-[420px] h-[420px] rounded-full bg-indigo-600/15 blur-[120px]"></div>
+    <div class="absolute inset-0 bg-grid-pattern"></div>
   </div>
-  <div class="group">
-   <button class="control" id="brake">▼</button>
-   <button class="control" id="gas">▲</button>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blurple to-cyan-400 p-[2px] shadow-lg shadow-blurple/30">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
+            <!-- Custom SVG Avatar / Discord Emblem -->
+            <svg class="w-5 h-5 text-blurple group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">Free PFP Community</span>
+          <span class="text-xs text-slate-400 flex items-center gap-1.5 mt-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            Open &amp; Friendly Hub
+          </span>
+        </div>
+      </a>
+
+      <!-- Nav Links & Quick Join -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#welcome" class="hover:text-white transition-colors">Welcome</a>
+        <a href="#showcase" class="hover:text-white transition-colors">Free PFPs</a>
+        <a href="#portals" class="hover:text-white transition-colors">Verification Portals</a>
+        <a href="#vibes" class="hover:text-white transition-colors">Community Vibes</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="navCopyBtn" onclick="copyInviteLink()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-all cursor-pointer" title="Copy Discord Invite Link">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Invite
+        </button>
+        <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="btn-blurple px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+          </svg>
+          Join Discord
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10">
+
+    <!-- HERO & WELCOME ANNOUNCEMENT SECTION -->
+    <section id="welcome" class="pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto">
+
+        <!-- Discord Mention Pill Badges -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+          <span class="discord-mention px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide cursor-default select-none shadow-sm">
+            @here
+          </span>
+          <span class="discord-mention px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide cursor-default select-none shadow-sm">
+            @everyone
+          </span>
+          <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">
+            ✨ Free Avatars &amp; Chill Hangout
+          </span>
+        </div>
+
+        <!-- Hero Headline -->
+        <div class="text-center mb-8">
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.12]">
+            Welcome to the <br class="hidden sm:inline" />
+            <span class="bg-gradient-to-r from-[#7983f5] via-blurple to-cyan-400 bg-clip-text text-transparent">
+              Free PFP Community!
+            </span>
+          </h1>
+        </div>
+
+        <!-- Discord-Inspired Glass Announcement Card -->
+        <div class="glass-panel rounded-2xl sm:rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden">
+          <!-- Left Discord Accent Bar -->
+          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blurple via-indigo-400 to-cyan-400"></div>
+
+          <!-- Simulated Discord Message Header -->
+          <div class="flex items-center justify-between flex-wrap gap-3 pb-5 mb-5 border-b border-white/10">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blurple to-cyan-400 flex items-center justify-center text-white font-display font-bold text-lg shadow-md">
+                PFP
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-white text-base">Community Host</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-blurple text-white">OWNER</span>
+                </div>
+                <p class="text-xs text-slate-400">Pinned Announcement • #welcome</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              discord.gg/e8nb5r2UJB
+            </div>
+          </div>
+
+          <!-- Full Welcome Message (Exact Requested Text) -->
+          <div class="space-y-4 text-slate-200 text-base sm:text-lg leading-relaxed font-normal">
+            <p>
+              Looking for free profile pictures and more? You’re in the right place! Join our friendly community to check out free PFPs, share ideas, and meet new people. Joining is completely optional, so feel free to stop by whenever you like.
+            </p>
+            <p class="text-slate-300">
+              You can message me if you have questions or want to get in touch. Discord isn’t my main way to stay in contact—I mostly use it to play games, stream, and hang out with others—so I may not always be available. Online friendships can change, so be kind, have fun, and don’t forget to join the community!
+            </p>
+          </div>
+
+          <!-- Primary Call-to-Action Button Row -->
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer"
+               class="btn-blurple flex-1 sm:flex-initial px-7 py-4 rounded-2xl text-white font-display font-bold text-base sm:text-lg inline-flex items-center justify-center gap-3">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+              <span>Join Free PFP Community</span>
+              <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+
+            <button onclick="copyInviteLink()"
+                    class="px-5 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Invite Link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERIFICATION & PARTNER PORTALS SECTION -->
+    <section id="portals" class="py-10 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Official Links &amp; Access</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Verification &amp; Partner Portals</h2>
+          </div>
+          <p class="text-sm text-slate-400">Direct links to our community verification gateways</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Vaultcord Verification Portal Card -->
+          <a href="https://vaultcord.win/stophackingnl" target="_blank" rel="noopener noreferrer"
+             class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                  Vaultcord Portal
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors">
+                Vaultcord Verification Link
+              </h3>
+              <p class="text-sm text-slate-400 mt-1.5">
+                Verify your account via Vaultcord (<span class="text-slate-300 font-medium">stophackingnl</span>) to stay connected with the community.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-cyan-300">
+              <span class="truncate pr-2">https://vaultcord.win/stophackingnl</span>
+              <span class="inline-flex items-center gap-1 font-sans font-bold shrink-0 group-hover:translate-x-1 transition-transform">
+                Open
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- RestoreCord Verification Portal Card -->
+          <a href="https://restorecord.com/verify/SPECIAL%20FORCES" target="_blank" rel="noopener noreferrer"
+             class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-blurple/20 border border-blurple/40 flex items-center justify-center text-[#8ea1e1]">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blurple/20 text-[#c9cdfb] border border-blurple/30">
+                  RestoreCord Portal
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white group-hover:text-[#9aa8f8] transition-colors">
+                RestoreCord Verification Link
+              </h3>
+              <p class="text-sm text-slate-400 mt-1.5">
+                Complete RestoreCord verification for <span class="text-slate-300 font-medium">SPECIAL FORCES</span> member backup &amp; access.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-[#a5b0fa]">
+              <span class="truncate pr-2">https://restorecord.com/verify/SPECIAL%20FORCES</span>
+              <span class="inline-flex items-center gap-1 font-sans font-bold shrink-0 group-hover:translate-x-1 transition-transform">
+                Open
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PFP SHOWCASE SECTION -->
+    <section id="showcase" class="py-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-blurple">Avatar Gallery Preview</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
+            Explore Free PFP Categories
+          </h2>
+          <p class="text-slate-400 mt-3 text-sm sm:text-base">
+            Filter through popular styles shared inside our server. Click any style to preview custom vector avatars or hop into Discord to download full packs.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="filterBar" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blurple text-white shadow-md shadow-blurple/30 transition-all cursor-pointer">
+            All Styles
+          </button>
+          <button data-filter="Anime" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
+            Anime
+          </button>
+          <button data-filter="Gaming" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
+            Gaming
+          </button>
+          <button data-filter="Aesthetic" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
+            Aesthetic
+          </button>
+          <button data-filter="Minimalist" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
+            Minimalist
+          </button>
+          <button data-filter="Cyberpunk" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
+            Neon / Cyberpunk
+          </button>
+        </div>
+
+        <!-- Dynamic PFP Grid -->
+        <div id="pfpGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Cards populated cleanly via Vanilla JS with crisp inline SVGs -->
+        </div>
+
+        <!-- Bottom Showcase CTA -->
+        <div class="mt-12 text-center">
+          <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer"
+             class="btn-blurple px-8 py-4 rounded-2xl text-white font-display font-bold text-base inline-flex items-center gap-3">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+            <span>Get Free PFPs on Discord</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY VIBES / INFO HIGHLIGHTS SECTION -->
+    <section id="vibes" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-surface/40">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">What We're About</span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
+            Community Vibes &amp; Highlights
+          </h2>
+          <p class="text-slate-400 mt-3 text-sm sm:text-base">
+            No pressure, no strict schedules—just a relaxed corner of the internet for avatars, gaming, and friendly chats.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Card 1 -->
+          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-blurple/20 text-blurple flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Free PFPs &amp; Resources</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Browse curated profile pictures, banners, and creative ideas shared freely by members for everyone to enjoy.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Friendly &amp; Optional</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Joining is 100% optional. Drop in whenever you feel like it, grab a PFP, or chat without any obligation.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Gaming &amp; Streams</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              We hop on Discord to play games, share streams, and hang out casually whenever free time lines up.
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Kindness First</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Online friendships naturally evolve—we keep things positive, respectful, and fun for every visitor.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/10 bg-obsidian py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <p class="font-display font-bold text-white text-base">Free PFP Community</p>
+        <p class="text-xs text-slate-400 mt-1">Be kind, have fun, and stop by whenever you like.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium">
+        <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="text-blurple hover:text-indigo-300 transition-colors">
+          Discord Server
+        </a>
+        <span class="text-slate-700">•</span>
+        <a href="https://vaultcord.win/stophackingnl" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 transition-colors">
+          Vaultcord (stophackingnl)
+        </a>
+        <span class="text-slate-700">•</span>
+        <a href="https://restorecord.com/verify/SPECIAL%20FORCES" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white transition-colors">
+          RestoreCord (SPECIAL FORCES)
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 glass-panel border border-emerald-400/40 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+    <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div>
+      <p class="text-sm font-bold text-white">Discord invite link copied!</p>
+      <p class="text-xs text-slate-400">https://discord.gg/e8nb5r2UJB</p>
+    </div>
   </div>
- </div>
-</div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xf19bb0);
-scene.fog=new THREE.Fog(0xe9a0b2,150,850);
+  <!-- INTERACTIVE MODAL FOR AVATAR PREVIEW -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModal(event)">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative" onclick="event.stopPropagation()">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modalAvatarBox" class="w-36 h-36 mx-auto rounded-full p-1 bg-gradient-to-tr from-blurple to-cyan-400 shadow-xl mb-5"></div>
+      <div class="text-center">
+        <span id="modalCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-blurple/20 text-[#c9cdfb] border border-blurple/30"></span>
+        <h3 id="modalTitle" class="font-display font-bold text-2xl text-white mt-3"></h3>
+        <p id="modalDesc" class="text-sm text-slate-400 mt-2"></p>
+        <div class="mt-6 flex flex-col gap-2.5">
+          <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="btn-blurple w-full py-3.5 rounded-xl text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2">
+            Unlock Full Pack on Discord
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+  <!-- VANILLA JAVASCRIPT -->
+  <script>
+    // Sample PFP Catalog with self-contained custom SVG artwork (zero external image dependencies)
+    const pfpItems = [
+      {
+        id: 1,
+        title: "Sakura Nightfall",
+        category: "Anime",
+        tag: "Popular",
+        desc: "Soft twilight silhouette with glowing cherry blossom accents sized cleanly for Discord circles.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#312e81"/>
+                    <stop offset="100%" stop-color="#ec4899"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#g1)"/>
+                <circle cx="142" cy="58" r="24" fill="#fbcfe8" opacity="0.85"/>
+                <circle cx="100" cy="95" r="34" fill="#fde68a"/>
+                <path d="M62 92 Q100 42 138 92 Q144 130 130 145 Q100 128 70 145 Q56 130 62 92Z" fill="#1e1b4b"/>
+                <circle cx="88" cy="98" r="4" fill="#f472b6"/>
+                <circle cx="112" cy="98" r="4" fill="#f472b6"/>
+                <path d="M52 185 C58 145, 142 145, 148 185" fill="#1e1b4b"/>
+                <circle cx="48" cy="54" r="5" fill="#f9a8d4"/>
+                <circle cx="158" cy="122" r="6" fill="#f9a8d4"/>
+              </svg>`
+      },
+      {
+        id: 2,
+        title: "Apex Visor Pro",
+        category: "Gaming",
+        tag: "Esports",
+        desc: "High-contrast tactical visor emblem built for competitive lobbies and squad profiles.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0f172a"/>
+                    <stop offset="100%" stop-color="#5865F2"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#g2)"/>
+                <polygon points="100,32 156,74 144,146 100,170 56,146 44,74" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+                <polygon points="62,88 138,88 126,114 74,114" fill="#22d3ee"/>
+                <line x1="78" y1="101" x2="122" y2="101" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M76 136 L100 148 L124 136" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 3,
+        title: "Vapor Cloud Dream",
+        category: "Aesthetic",
+        tag: "Chill",
+        desc: "Pastel dusk gradients with dreamy geometric rings for relaxed late-night voice channels.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g3" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#4c1d95"/>
+                    <stop offset="50%" stop-color="#7c3aed"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#g3)"/>
+                <circle cx="100" cy="100" r="64" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="8 6"/>
+                <circle cx="100" cy="86" r="32" fill="#fef08a" opacity="0.9"/>
+                <path d="M46 132 Q74 108 100 124 Q128 104 156 132 Q144 156 100 156 Q56 156 46 132Z" fill="#f8fafc" opacity="0.92"/>
+              </svg>`
+      },
+      {
+        id: 4,
+        title: "Monolith Mono",
+        category: "Minimalist",
+        tag: "Clean",
+        desc: "Ultra-clean geometric avatar with balanced negative space that looks sharp at any resolution.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="100" fill="#111827"/>
+                <circle cx="100" cy="100" r="76" fill="none" stroke="#374151" stroke-width="2"/>
+                <circle cx="100" cy="78" r="24" fill="#f8fafc"/>
+                <path d="M54 162 C54 126, 146 126, 146 162" fill="#5865F2"/>
+              </svg>`
+      },
+      {
+        id: 5,
+        title: "Neon Pulse 2099",
+        category: "Cyberpunk",
+        tag: "Glowing",
+        desc: "Electric cyan and magenta cyber-grid portrait crafted for dark-mode Discord themes.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#090d16"/>
+                    <stop offset="100%" stop-color="#1e1b4b"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#g5)"/>
+                <circle cx="100" cy="100" r="72" fill="none" stroke="#ec4899" stroke-width="5"/>
+                <circle cx="100" cy="100" r="58" fill="none" stroke="#22d3ee" stroke-width="3"/>
+                <polygon points="100,56 134,124 66,124" fill="none" stroke="#f8fafc" stroke-width="4"/>
+                <circle cx="100" cy="102" r="10" fill="#22d3ee"/>
+              </svg>`
+      },
+      {
+        id: 6,
+        title: "Synthwave Fox",
+        category: "Gaming",
+        tag: "Mascot",
+        desc: "Stylized low-poly fox emblem with vibrant sunset tones for streamers and creators.",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="g6" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f97316"/>
+                    <stop offset="100%" stop-color="#7e22ce"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="100" fill="url(#g6)"/>
+                <polygon points="56,54 84,86 58,112" fill="#fff7ed"/>
+                <polygon points="144,54 116,86 142,112" fill="#fff7ed"/>
+                <polygon points="58,112 100,78 142,112 100,156" fill="#ffedd5"/>
+                <polygon points="84,112 100,126 116,112 100,156" fill="#ffffff"/>
+                <circle cx="100" cy="148" r="6" fill="#1e1b4b"/>
+              </svg>`
+      }
+    ];
 
-scene.add(new THREE.HemisphereLight(0xffd5e8,0x46334e,2));
-const sun=new THREE.DirectionalLight(0xffd0a5,3);
-sun.position.set(-150,250,100);
-sun.castShadow=true;
-scene.add(sun);
+    const pfpGrid = document.getElementById('pfpGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
 
-function box(x,y,z,sx,sy,sz,color,material=THREE.MeshStandardMaterial){
- const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new material({color}));
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
- scene.add(m);return m;
-}
+    // Render PFP cards based on selected category
+    function renderCards(filter = 'all') {
+      const filtered = filter === 'all'
+        ? pfpItems
+        : pfpItems.filter(item => item.category === filter);
 
-const ground=box(0,-2,0,1200,4,1200,0x77716b);
-const roadMat=new THREE.MeshStandardMaterial({color:0x292a34});
-const lineMat=new THREE.MeshBasicMaterial({color:0xffe2a0});
+      pfpGrid.innerHTML = filtered.map(item => `
+        <div class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">
+                ${item.category}
+              </span>
+              <span class="text-xs font-bold text-cyan-400">
+                #${item.tag}
+              </span>
+            </div>
+            <div onclick="openModal(${item.id})" class="w-32 h-32 mx-auto my-3 rounded-full p-1 bg-gradient-to-tr from-blurple via-indigo-400 to-cyan-400 shadow-lg cursor-pointer group">
+              <div class="w-full h-full rounded-full overflow-hidden group-hover:scale-105 transition-transform duration-300">
+                ${item.svg}
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white text-center mt-4">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-400 text-center mt-1.5 leading-relaxed">
+              ${item.desc}
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center gap-2">
+            <button onclick="openModal(${item.id})" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
+              Preview Avatar
+            </button>
+            <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 rounded-xl bg-blurple/20 hover:bg-blurple text-[#c9cdfb] hover:text-white text-xs font-bold transition-colors">
+              Get on Discord
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
 
-function road(x,z,sx,sz){
- box(x,-.0,z,sx,.15,sz,0x292a34);
- if(sx>sz){
-  for(let i=-sx/2;i<sx/2;i+=24){
-   const l=new THREE.Mesh(new THREE.BoxGeometry(10,.12,.35),lineMat);
-   l.position.set(x+i,.12,z);scene.add(l);
-  }
- }else{
-  for(let i=-sz/2;i<sz/2;i+=24){
-   const l=new THREE.Mesh(new THREE.BoxGeometry(.35,.12,10),lineMat);
-   l.position.set(x,.12,z+i);scene.add(l);
-  }
- }
-}
-for(let i=-400;i<=400;i+=200){
- road(i,0,32,1000);
- road(0,i,1000,32);
-}
+    // Filter button click handlers
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-blurple', 'text-white', 'shadow-md', 'shadow-blurple/30', 'font-bold');
+          b.classList.add('bg-white/5', 'text-slate-300', 'border', 'border-white/10', 'font-semibold');
+        });
+        btn.classList.remove('bg-white/5', 'text-slate-300', 'border', 'border-white/10', 'font-semibold');
+        btn.classList.add('bg-blurple', 'text-white', 'shadow-md', 'shadow-blurple/30', 'font-bold');
 
-function building(x,z){
- const h=25+Math.random()*65;
- const w=25+Math.random()*30;
- const d=25+Math.random()*30;
- const colors=[0x77658c,0x98717d,0x64788b,0x987c6b,0x655b82];
- const c=colors[Math.floor(Math.random()*colors.length)];
- box(x,h/2,z,w,h,d,c);
- for(let y=9;y<h;y+=12){
-  for(let a=-w/2+5;a<w/2-3;a+=9){
-   const win=box(x+a,y,z-d/2-.1,4,3,.2,0x7ed4ed);
-   win.material.emissive=new THREE.Color(0x234455);
-  }
- }
-}
+        renderCards(btn.getAttribute('data-filter'));
+      });
+    });
 
-for(let x=-450;x<=450;x+=100){
- for(let z=-450;z<=450;z+=100){
-  if(Math.random()>.35 && Math.abs(x%200)>35 && Math.abs(z%200)>35)
-   building(x+(Math.random()*15),z+(Math.random()*15));
- }
-}
+    // Copy invite link to clipboard with fallback & toast feedback
+    let toastTimeout;
+    function copyInviteLink() {
+      const inviteUrl = 'https://discord.gg/e8nb5r2UJB';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = inviteUrl;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'absolute';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(inviteUrl).catch(() => {});
+        }
+      }
+      document.body.removeChild(tempInput);
 
-function palm(x,z){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(1,1.5,19,8),
- new THREE.MeshStandardMaterial({color:0x795036}));
- trunk.position.set(x,9,z);scene.add(trunk);
- for(let i=0;i<7;i++){
-  const leaf=new THREE.Mesh(new THREE.BoxGeometry(3,.5,15),
-   new THREE.MeshStandardMaterial({color:0x287c4e,side:THREE.DoubleSide}));
-  leaf.position.set(x,19,z);leaf.rotation.y=i*Math.PI/3.5;
-  leaf.rotation.z=-.3;scene.add(leaf);
- }
-}
-for(let x=-450;x<=450;x+=100){
- palm(x,45);palm(x,-45);
-}
+      const toast = document.getElementById('toast');
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3200);
+    }
 
-// Gas station
-box(300,1,300,100,2,70,0xb4aeb7);
-box(300,17,300,110,3,80,0x963de1);
-for(let x of [260,340])box(x,8,300,4,16,4,0xe2d4ec);
+    // Avatar Preview Modal Controls
+    function openModal(id) {
+      const item = pfpItems.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById('modalAvatarBox').innerHTML = item.svg;
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalDesc').textContent = item.desc;
 
-// Player vehicle
-const car=new THREE.Group();
-scene.add(car);
-const body=box(0,0,0,0.1,.1,.1,0xffffff);
-body.geometry.dispose();
-function carPart(parent,s,p,c){
- const m=new THREE.Mesh(new THREE.BoxGeometry(...s),new THREE.MeshStandardMaterial({color:c,metalness:.45,roughness:.35}));
- m.position.set(...p);m.castShadow=true;parent.add(m);return m;
-}
-carPart(car,[3,1,6],[0,1,0],0x7734c9);
-carPart(car,[2.5,.9,2.8],[0,1.85,-.5],0x241d40);
-carPart(car,[2.7,.3,1],[0,1.2,2.7],0xd83f78);
+      const modal = document.getElementById('previewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
 
-const wheels=[];
-for(let x of [-1.55,1.55])for(let z of [-1.8,1.8]){
- const w=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.35,20),
- new THREE.MeshStandardMaterial({color:0x15151b}));
- w.rotation.z=Math.PI/2;w.position.set(x,.55,z);
- car.add(w);wheels.push(w);
-}
-car.position.set(0,0,0);
+    function closeModal() {
+      const modal = document.getElementById('previewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
-const marker=new THREE.Mesh(new THREE.TorusGeometry(5,.45,12,40),
- new THREE.MeshBasicMaterial({color:0xda63ff}));
-marker.rotation.x=Math.PI/2;
-marker.position.set(180,.5,180);
-scene.add(marker);
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
 
-let speed=0,steer=0,missionDone=false,started=false;
-const keys={};
-onkeydown=e=>keys[e.key.toLowerCase()]=true;
-onkeyup=e=>keys[e.key.toLowerCase()]=false;
-
-function bind(id,key){
- const el=document.getElementById(id);
- el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
- ['pointerup','pointercancel','pointerleave'].forEach(t=>
- el.addEventListener(t,()=>keys[key]=false));
-}
-bind('left','a');bind('right','d');bind('gas','w');bind('brake','s');
-
-document.getElementById('play').onclick=()=>{
- started=true;document.getElementById('start').style.display='none';
-};
-
-const map=document.getElementById('map').getContext('2d');
-function drawMap(){
- map.clearRect(0,0,250,250);
- map.fillStyle='#252537';map.fillRect(0,0,250,250);
- map.strokeStyle='#77758b';map.lineWidth=5;
- for(let i=0;i<250;i+=50){
-  map.beginPath();map.moveTo(i,0);map.lineTo(i,250);map.stroke();
-  map.beginPath();map.moveTo(0,i);map.lineTo(250,i);map.stroke();
- }
- map.fillStyle='#b957ff';map.beginPath();
- map.arc(125+(180-car.position.x)/5,125+(180-car.position.z)/5,7,0,Math.PI*2);map.fill();
- map.fillStyle='#fff';map.beginPath();map.arc(125,125,6,0,7);map.fill();
-}
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
- if(started){
-  if(keys.w||keys.arrowup)speed=Math.min(speed+35*dt,85);
-  else if(keys.s||keys.arrowdown)speed=Math.max(speed-65*dt,-20);
-  else speed*=Math.pow(.975,dt*60);
-  steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
-  car.rotation.y+=steer*dt*(.7+Math.abs(speed)*.025)*Math.sign(speed||1);
-  const direction=new THREE.Vector3(0,0,-1).applyQuaternion(car.quaternion);
-  car.position.addScaledVector(direction,speed*dt);
-  car.position.x=Math.max(-550,Math.min(550,car.position.x));
-  car.position.z=Math.max(-550,Math.min(550,car.position.z));
-  wheels.forEach(w=>w.rotation.x-=speed*dt);
-  if(!missionDone&&car.position.distanceTo(marker.position)<13){
-   missionDone=true;marker.visible=false;
-   document.getElementById('mission').innerHTML='MISSION VOLTOOID!<br>Goed gedaan! 🌟';
-  }
-  document.getElementById('speed').textContent=Math.round(Math.abs(speed))+' KM/H';
-  drawMap();
- }
- const target=car.position.clone().add(new THREE.Vector3(0,5,12).applyQuaternion(car.quaternion));
- camera.position.lerp(target,.09);
- const look=car.position.clone().add(new THREE.Vector3(0,1,-5).applyQuaternion(car.quaternion));
- camera.lookAt(look);
- marker.rotation.z+=dt*.8;
- renderer.render(scene,camera);
-}
-animate();
-
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-</script>
+    // Initial render
+    renderCards('all');
+  </script>
 </body>
 </html>
