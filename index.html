@@ -1,760 +1,1304 @@
 html
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free PFP Community — Discord Hub & Avatar Showcase</title>
-  
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#0b0d12',
-            surface: '#13161f',
-            card: '#181c28',
-            blurple: {
-              DEFAULT: '#5865F2',
-              hover: '#4752C4',
-              glow: 'rgba(88, 101, 242, 0.35)',
-            },
-            cyanAccent: '#22d3ee',
-          },
-          animation: {
-            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'float': 'float 5s ease-in-out infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-8px)' },
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freddo GGZ — Begeleid Wonen & Zorg | Rapportagesysteem</title>
+    <!-- Tailwind CSS voor moderne, responsieve styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter voor strakke, rustgevende medische/zorg typografie -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome voor subtiele, heldere iconen -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        freddo: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#0f172a',
+                        }
+                    }
+                }
             }
-          }
         }
-      }
-    };
-  </script>
-
-  <style>
-    body {
-      background-color: #0b0d12;
-      color: #f1f5f9;
-      overflow-x: hidden;
-    }
-
-    /* Subtle grid background */
-    .bg-grid-pattern {
-      background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-    }
-
-    /* Glassmorphism styling */
-    .glass-panel {
-      background: rgba(24, 28, 40, 0.68);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .glass-panel-hover {
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .glass-panel-hover:hover {
-      border-color: rgba(88, 101, 242, 0.45);
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 24px -4px rgba(88, 101, 242, 0.22);
-    }
-
-    /* Discord-style mention badges */
-    .discord-mention {
-      background-color: rgba(88, 101, 242, 0.22);
-      color: #c9cdfb;
-      border: 1px solid rgba(88, 101, 242, 0.4);
-      transition: all 0.2s ease;
-    }
-    .discord-mention:hover {
-      background-color: #5865F2;
-      color: #ffffff;
-    }
-
-    /* Primary Discord CTA glow */
-    .btn-blurple {
-      background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
-      box-shadow: 0 8px 24px -4px rgba(88, 101, 242, 0.48);
-      transition: all 0.2s ease;
-    }
-    .btn-blurple:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px -2px rgba(88, 101, 242, 0.68);
-      filter: brightness(1.06);
-    }
-    .btn-blurple:active {
-      transform: translateY(0px);
-    }
-  </style>
+    </script>
 </head>
-<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-blurple selection:text-white">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
 
-  <!-- Ambient Background Glows -->
-  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-    <div class="absolute -top-36 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-blurple/20 blur-[130px] animate-pulse-slow"></div>
-    <div class="absolute top-1/3 -right-40 w-[450px] h-[450px] rounded-full bg-cyan-500/10 blur-[120px]"></div>
-    <div class="absolute bottom-0 -left-32 w-[420px] h-[420px] rounded-full bg-indigo-600/15 blur-[120px]"></div>
-    <div class="absolute inset-0 bg-grid-pattern"></div>
-  </div>
+    <!-- Notificatie / Toast Container (vervangt standaard browser alerts) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Identity -->
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blurple to-cyan-400 p-[2px] shadow-lg shadow-blurple/30">
-          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center">
-            <!-- Custom SVG Avatar / Discord Emblem -->
-            <svg class="w-5 h-5 text-blurple group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">Free PFP Community</span>
-          <span class="text-xs text-slate-400 flex items-center gap-1.5 mt-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-            Open &amp; Friendly Hub
-          </span>
-        </div>
-      </a>
+    <!-- =====================================================================
+         SECTIE 1: AUTHENTICATIE SCHERM (Inloggen / Registreren / Vergeten)
+         ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 relative overflow-hidden">
+        <!-- Subtiele decoratieve achtergrondcirkels -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <!-- Nav Links & Quick Join -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-        <a href="#welcome" class="hover:text-white transition-colors">Welcome</a>
-        <a href="#showcase" class="hover:text-white transition-colors">Free PFPs</a>
-        <a href="#portals" class="hover:text-white transition-colors">Verification Portals</a>
-        <a href="#vibes" class="hover:text-white transition-colors">Community Vibes</a>
-      </nav>
-
-      <div class="flex items-center gap-2.5">
-        <button id="navCopyBtn" onclick="copyInviteLink()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition-all cursor-pointer" title="Copy Discord Invite Link">
-          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Copy Invite
-        </button>
-        <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="btn-blurple px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white inline-flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
-          </svg>
-          Join Discord
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="relative z-10">
-
-    <!-- HERO & WELCOME ANNOUNCEMENT SECTION -->
-    <section id="welcome" class="pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-4xl mx-auto">
-
-        <!-- Discord Mention Pill Badges -->
-        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
-          <span class="discord-mention px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide cursor-default select-none shadow-sm">
-            @here
-          </span>
-          <span class="discord-mention px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide cursor-default select-none shadow-sm">
-            @everyone
-          </span>
-          <span class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-400/25">
-            ✨ Free Avatars &amp; Chill Hangout
-          </span>
-        </div>
-
-        <!-- Hero Headline -->
-        <div class="text-center mb-8">
-          <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.12]">
-            Welcome to the <br class="hidden sm:inline" />
-            <span class="bg-gradient-to-r from-[#7983f5] via-blurple to-cyan-400 bg-clip-text text-transparent">
-              Free PFP Community!
-            </span>
-          </h1>
-        </div>
-
-        <!-- Discord-Inspired Glass Announcement Card -->
-        <div class="glass-panel rounded-2xl sm:rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden">
-          <!-- Left Discord Accent Bar -->
-          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blurple via-indigo-400 to-cyan-400"></div>
-
-          <!-- Simulated Discord Message Header -->
-          <div class="flex items-center justify-between flex-wrap gap-3 pb-5 mb-5 border-b border-white/10">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-blurple to-cyan-400 flex items-center justify-center text-white font-display font-bold text-lg shadow-md">
-                PFP
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-display font-bold text-white text-base">Community Host</span>
-                  <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-blurple text-white">OWNER</span>
+        <div class="w-full max-w-lg bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden relative z-10">
+            <!-- Header met Freddo GGZ Logo -->
+            <div class="bg-gradient-to-r from-slate-900 to-teal-900 px-6 py-8 text-center text-white relative">
+                <div class="flex justify-center mb-4">
+                    <!-- Custom Modern SVG Logo voor Freddo GGZ -->
+                    <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md p-2.5 shadow-inner border border-white/20 flex items-center justify-center">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <defs>
+                                <linearGradient id="freddoGrad1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#2dd4bf"/>
+                                    <stop offset="100%" stop-color="#38bdf8"/>
+                                </linearGradient>
+                                <linearGradient id="freddoGrad2" x1="16" y1="24" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#ccfbf1"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Beschermend dak / huis vorm -->
+                            <path d="M32 8L10 26V50C10 52.2091 11.7909 54 14 54H50C52.2091 54 54 52.2091 54 50V26L32 8Z" stroke="url(#freddoGrad1)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Gestileerd hart / zorg symbool binnenin -->
+                            <path d="M32 45.5C32 45.5 21 38.2 21 30.8C21 27.5 23.6 25 26.8 25C28.8 25 30.7 26.1 32 27.8C33.3 26.1 35.2 25 37.2 25C40.4 25 43 27.5 43 30.8C43 38.2 32 45.5 32 45.5Z" fill="url(#freddoGrad2)"/>
+                        </svg>
+                    </div>
                 </div>
-                <p class="text-xs text-slate-400">Pinned Announcement • #welcome</p>
-              </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Freddo GGZ</h1>
+                <p class="text-teal-200 text-sm font-medium mt-1">Begeleid Wonen &amp; Zorg — Elektronisch Cliëntendossier</p>
             </div>
-            <div class="flex items-center gap-2 text-xs text-slate-400 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              discord.gg/e8nb5r2UJB
-            </div>
-          </div>
 
-          <!-- Full Welcome Message (Exact Requested Text) -->
-          <div class="space-y-4 text-slate-200 text-base sm:text-lg leading-relaxed font-normal">
-            <p>
-              Looking for free profile pictures and more? You’re in the right place! Join our friendly community to check out free PFPs, share ideas, and meet new people. Joining is completely optional, so feel free to stop by whenever you like.
-            </p>
-            <p class="text-slate-300">
-              You can message me if you have questions or want to get in touch. Discord isn’t my main way to stay in contact—I mostly use it to play games, stream, and hang out with others—so I may not always be available. Online friendships can change, so be kind, have fun, and don’t forget to join the community!
-            </p>
-          </div>
-
-          <!-- Primary Call-to-Action Button Row -->
-          <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-            <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer"
-               class="btn-blurple flex-1 sm:flex-initial px-7 py-4 rounded-2xl text-white font-display font-bold text-base sm:text-lg inline-flex items-center justify-center gap-3">
-              <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
-              </svg>
-              <span>Join Free PFP Community</span>
-              <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </a>
-
-            <button onclick="copyInviteLink()"
-                    class="px-5 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-sm sm:text-base inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer">
-              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Copy Invite Link</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VERIFICATION & PARTNER PORTALS SECTION -->
-    <section id="portals" class="py-10 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-4xl mx-auto">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Official Links &amp; Access</span>
-            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Verification &amp; Partner Portals</h2>
-          </div>
-          <p class="text-sm text-slate-400">Direct links to our community verification gateways</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Vaultcord Verification Portal Card -->
-          <a href="https://vaultcord.win/stophackingnl" target="_blank" rel="noopener noreferrer"
-             class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between gap-3 mb-4">
-                <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
+            <!-- Navigatie Knoppen: Inloggen | Account aanmaken | Inloggegevens vergeten? -->
+            <div class="px-6 pt-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80">
+                    <button type="button" onclick="switchAuthTab('login')" id="tab-btn-login" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-teal-800 shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Inloggen
+                    </button>
+                    <button type="button" onclick="switchAuthTab('register')" id="tab-btn-register" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i>Account aanmaken
+                    </button>
+                    <button type="button" onclick="handleForgotCredentials()" id="tab-btn-forgot" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-amber-700 hover:bg-amber-50">
+                        <i class="fa-solid fa-key mr-1.5"></i>Inloggegevens vergeten?
+                    </button>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                  Vaultcord Portal
-                </span>
-              </div>
-              <h3 class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition-colors">
-                Vaultcord Verification Link
-              </h3>
-              <p class="text-sm text-slate-400 mt-1.5">
-                Verify your account via Vaultcord (<span class="text-slate-300 font-medium">stophackingnl</span>) to stay connected with the community.
-              </p>
             </div>
-            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-cyan-300">
-              <span class="truncate pr-2">https://vaultcord.win/stophackingnl</span>
-              <span class="inline-flex items-center gap-1 font-sans font-bold shrink-0 group-hover:translate-x-1 transition-transform">
-                Open
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </span>
-            </div>
-          </a>
 
-          <!-- RestoreCord Verification Portal Card -->
-          <a href="https://restorecord.com/verify/SPECIAL%20FORCES" target="_blank" rel="noopener noreferrer"
-             class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between gap-3 mb-4">
-                <div class="w-12 h-12 rounded-xl bg-blurple/20 border border-blurple/40 flex items-center justify-center text-[#8ea1e1]">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
+            <!-- Formulier Container -->
+            <div class="p-6 sm:p-8">
+                <!-- Banner voor gegenereerde random inloggegevens (bij klik op Inloggegevens vergeten?) -->
+                <div id="forgot-result-box" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 text-amber-800 font-semibold text-sm">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
+                            <span>Nieuwe random inloggegevens aangemaakt!</span>
+                        </div>
+                        <span class="text-[11px] font-mono bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded-full">Gelogd in console</span>
+                    </div>
+                    <p class="text-xs text-amber-800 mt-1">Deze gegevens zijn opgeslagen in je browser én geprint in de Developer Console (<code class="font-mono bg-amber-100 px-1 rounded">F12</code>).</p>
+                    <div class="mt-3 bg-white p-3 rounded-xl border border-amber-200/80 space-y-1.5 text-xs font-mono">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Gebruikersnaam:</span>
+                            <span id="generated-username" class="font-bold text-slate-900 select-all"></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Wachtwoord:</span>
+                            <span id="generated-password" class="font-bold text-teal-700 select-all"></span>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onclick="fillGeneratedCredentials()" class="flex-1 py-2 px-3 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl transition shadow-sm">
+                            <i class="fa-solid fa-arrow-turn-down mr-1.5"></i>Direct invullen &amp; inloggen
+                        </button>
+                        <button type="button" onclick="copyGeneratedCredentials()" class="py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold rounded-xl transition">
+                            <i class="fa-regular fa-copy mr-1"></i>Kopieer
+                        </button>
+                    </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blurple/20 text-[#c9cdfb] border border-blurple/30">
-                  RestoreCord Portal
-                </span>
-              </div>
-              <h3 class="font-display font-bold text-lg text-white group-hover:text-[#9aa8f8] transition-colors">
-                RestoreCord Verification Link
-              </h3>
-              <p class="text-sm text-slate-400 mt-1.5">
-                Complete RestoreCord verification for <span class="text-slate-300 font-medium">SPECIAL FORCES</span> member backup &amp; access.
-              </p>
+
+                <!-- INLOGGEN FORMULIER -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Gebruikersnaam</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="login-username" required placeholder="Bijv. begeleider.sanne" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Wachtwoord</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Inloggen bij Freddo GGZ</span>
+                    </button>
+
+                    <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                        <span>Standaard demo-account beschikbaar:</span>
+                        <button type="button" onclick="fillDemoAccount()" class="text-teal-700 font-semibold hover:underline">
+                            Vul demo-inlog in (admin / freddo2026)
+                        </button>
+                    </div>
+                </form>
+
+                <!-- ACCOUNT AANMAKEN FORMULIER -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="reg-fullname" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Volledige Naam</label>
+                            <input type="text" id="reg-fullname" required placeholder="Bijv. Sanne de Vries" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                        </div>
+                        <div>
+                            <label for="reg-role" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Functie / Rol</label>
+                            <select id="reg-role" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                                <option value="Persoonlijk Begeleider">Persoonlijk Begeleider</option>
+                                <option value="Woonbegeleider">Woonbegeleider</option>
+                                <option value="Zorgcoördinator">Zorgcoördinator</option>
+                                <option value="Verpleegkundige GGZ">Verpleegkundige GGZ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Kies Gebruikersnaam</label>
+                        <input type="text" id="reg-username" required placeholder="Bijv. sanne.ggz" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                    </div>
+
+                    <div>
+                        <label for="reg-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Kies Wachtwoord</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="Minimaal 4 tekens" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-slate-800 to-teal-800 hover:from-slate-900 hover:to-teal-900 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Account aanmaken &amp; Opslaan in browser</span>
+                    </button>
+                </form>
+
+                <!-- Browser opslag & Back-up voetnoot -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        Lokale browseropslag actief
+                    </span>
+                    <button type="button" onclick="openBackupModal()" class="hover:text-teal-600 underline">
+                        Back-up / Herstellen
+                    </button>
+                </div>
             </div>
-            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-[#a5b0fa]">
-              <span class="truncate pr-2">https://restorecord.com/verify/SPECIAL%20FORCES</span>
-              <span class="inline-flex items-center gap-1 font-sans font-bold shrink-0 group-hover:translate-x-1 transition-transform">
-                Open
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </span>
-            </div>
-          </a>
         </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE PFP SHOWCASE SECTION -->
-    <section id="showcase" class="py-16 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <span class="text-xs font-bold uppercase tracking-widest text-blurple">Avatar Gallery Preview</span>
-          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
-            Explore Free PFP Categories
-          </h2>
-          <p class="text-slate-400 mt-3 text-sm sm:text-base">
-            Filter through popular styles shared inside our server. Click any style to preview custom vector avatars or hop into Discord to download full packs.
-          </p>
-        </div>
-
-        <!-- Category Filter Pills -->
-        <div id="filterBar" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blurple text-white shadow-md shadow-blurple/30 transition-all cursor-pointer">
-            All Styles
-          </button>
-          <button data-filter="Anime" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
-            Anime
-          </button>
-          <button data-filter="Gaming" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
-            Gaming
-          </button>
-          <button data-filter="Aesthetic" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
-            Aesthetic
-          </button>
-          <button data-filter="Minimalist" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
-            Minimalist
-          </button>
-          <button data-filter="Cyberpunk" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all cursor-pointer">
-            Neon / Cyberpunk
-          </button>
-        </div>
-
-        <!-- Dynamic PFP Grid -->
-        <div id="pfpGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Cards populated cleanly via Vanilla JS with crisp inline SVGs -->
-        </div>
-
-        <!-- Bottom Showcase CTA -->
-        <div class="mt-12 text-center">
-          <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer"
-             class="btn-blurple px-8 py-4 rounded-2xl text-white font-display font-bold text-base inline-flex items-center gap-3">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
-            </svg>
-            <span>Get Free PFPs on Discord</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMMUNITY VIBES / INFO HIGHLIGHTS SECTION -->
-    <section id="vibes" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/5 bg-surface/40">
-      <div class="max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">What We're About</span>
-          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">
-            Community Vibes &amp; Highlights
-          </h2>
-          <p class="text-slate-400 mt-3 text-sm sm:text-base">
-            No pressure, no strict schedules—just a relaxed corner of the internet for avatars, gaming, and friendly chats.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Card 1 -->
-          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-xl bg-blurple/20 text-blurple flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-white mb-2">Free PFPs &amp; Resources</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Browse curated profile pictures, banners, and creative ideas shared freely by members for everyone to enjoy.
-            </p>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-white mb-2">Friendly &amp; Optional</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Joining is 100% optional. Drop in whenever you feel like it, grab a PFP, or chat without any obligation.
-            </p>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-white mb-2">Gaming &amp; Streams</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              We hop on Discord to play games, share streams, and hang out casually whenever free time lines up.
-            </p>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="glass-panel glass-panel-hover rounded-2xl p-6">
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            </div>
-            <h3 class="font-display font-bold text-lg text-white mb-2">Kindness First</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Online friendships naturally evolve—we keep things positive, respectful, and fun for every visitor.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="relative z-10 border-t border-white/10 bg-obsidian py-10 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="text-center md:text-left">
-        <p class="font-display font-bold text-white text-base">Free PFP Community</p>
-        <p class="text-xs text-slate-400 mt-1">Be kind, have fun, and stop by whenever you like.</p>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium">
-        <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="text-blurple hover:text-indigo-300 transition-colors">
-          Discord Server
-        </a>
-        <span class="text-slate-700">•</span>
-        <a href="https://vaultcord.win/stophackingnl" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 transition-colors">
-          Vaultcord (stophackingnl)
-        </a>
-        <span class="text-slate-700">•</span>
-        <a href="https://restorecord.com/verify/SPECIAL%20FORCES" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white transition-colors">
-          RestoreCord (SPECIAL FORCES)
-        </a>
-      </div>
     </div>
-  </footer>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" role="status" aria-live="polite"
-       class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 glass-panel border border-emerald-400/40 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
-    <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
-    </div>
-    <div>
-      <p class="text-sm font-bold text-white">Discord invite link copied!</p>
-      <p class="text-xs text-slate-400">https://discord.gg/e8nb5r2UJB</p>
-    </div>
-  </div>
+    <!-- =====================================================================
+         SECTIE 2: HOOFDAPPLICATIE (DASHBOARD & RAPPORTAGESYSTEEM)
+         ===================================================================== -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col">
+        
+        <!-- Top Navigatiebalk -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <!-- Merk & Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-teal-800 p-1.5 flex items-center justify-center shadow-sm">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <path d="M32 8L10 26V50C10 52.2091 11.7909 54 14 54H50C52.2091 54 54 52.2091 54 50V26L32 8Z" stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M32 45.5C32 45.5 21 38.2 21 30.8C21 27.5 23.6 25 26.8 25C28.8 25 30.7 26.1 32 27.8C33.3 26.1 35.2 25 37.2 25C40.4 25 43 27.5 43 30.8C43 38.2 32 45.5 32 45.5Z" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-900 text-lg tracking-tight">Freddo GGZ</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                                Begeleid Wonen
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 hidden sm:block">Zorgdossier &amp; Dagrapportage</p>
+                    </div>
+                </div>
 
-  <!-- INTERACTIVE MODAL FOR AVATAR PREVIEW -->
-  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModal(event)">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 shadow-2xl relative" onclick="event.stopPropagation()">
-      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition-colors cursor-pointer" aria-label="Close modal">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-      <div id="modalAvatarBox" class="w-36 h-36 mx-auto rounded-full p-1 bg-gradient-to-tr from-blurple to-cyan-400 shadow-xl mb-5"></div>
-      <div class="text-center">
-        <span id="modalCategory" class="px-3 py-1 rounded-full text-xs font-bold bg-blurple/20 text-[#c9cdfb] border border-blurple/30"></span>
-        <h3 id="modalTitle" class="font-display font-bold text-2xl text-white mt-3"></h3>
-        <p id="modalDesc" class="text-sm text-slate-400 mt-2"></p>
-        <div class="mt-6 flex flex-col gap-2.5">
-          <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="btn-blurple w-full py-3.5 rounded-xl text-white font-display font-bold text-sm inline-flex items-center justify-center gap-2">
-            Unlock Full Pack on Discord
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+                <!-- Rechter Acties: Opslaan/Back-up, Gebruiker Info, Uitloggen -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <button type="button" onclick="openBackupModal()" title="Gegevens exporteren of importeren" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down text-teal-600"></i>
+                        <span class="hidden md:inline">Opslaan / Back-up</span>
+                    </button>
 
-  <!-- VANILLA JAVASCRIPT -->
-  <script>
-    // Sample PFP Catalog with self-contained custom SVG artwork (zero external image dependencies)
-    const pfpItems = [
-      {
-        id: 1,
-        title: "Sakura Nightfall",
-        category: "Anime",
-        tag: "Popular",
-        desc: "Soft twilight silhouette with glowing cherry blossom accents sized cleanly for Discord circles.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#312e81"/>
-                    <stop offset="100%" stop-color="#ec4899"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="100" fill="url(#g1)"/>
-                <circle cx="142" cy="58" r="24" fill="#fbcfe8" opacity="0.85"/>
-                <circle cx="100" cy="95" r="34" fill="#fde68a"/>
-                <path d="M62 92 Q100 42 138 92 Q144 130 130 145 Q100 128 70 145 Q56 130 62 92Z" fill="#1e1b4b"/>
-                <circle cx="88" cy="98" r="4" fill="#f472b6"/>
-                <circle cx="112" cy="98" r="4" fill="#f472b6"/>
-                <path d="M52 185 C58 145, 142 145, 148 185" fill="#1e1b4b"/>
-                <circle cx="48" cy="54" r="5" fill="#f9a8d4"/>
-                <circle cx="158" cy="122" r="6" fill="#f9a8d4"/>
-              </svg>`
-      },
-      {
-        id: 2,
-        title: "Apex Visor Pro",
-        category: "Gaming",
-        tag: "Esports",
-        desc: "High-contrast tactical visor emblem built for competitive lobbies and squad profiles.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#0f172a"/>
-                    <stop offset="100%" stop-color="#5865F2"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="100" fill="url(#g2)"/>
-                <polygon points="100,32 156,74 144,146 100,170 56,146 44,74" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-                <polygon points="62,88 138,88 126,114 74,114" fill="#22d3ee"/>
-                <line x1="78" y1="101" x2="122" y2="101" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-                <path d="M76 136 L100 148 L124 136" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-              </svg>`
-      },
-      {
-        id: 3,
-        title: "Vapor Cloud Dream",
-        category: "Aesthetic",
-        tag: "Chill",
-        desc: "Pastel dusk gradients with dreamy geometric rings for relaxed late-night voice channels.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="g3" x1="0" y1="1" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#4c1d95"/>
-                    <stop offset="50%" stop-color="#7c3aed"/>
-                    <stop offset="100%" stop-color="#38bdf8"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="100" fill="url(#g3)"/>
-                <circle cx="100" cy="100" r="64" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="8 6"/>
-                <circle cx="100" cy="86" r="32" fill="#fef08a" opacity="0.9"/>
-                <path d="M46 132 Q74 108 100 124 Q128 104 156 132 Q144 156 100 156 Q56 156 46 132Z" fill="#f8fafc" opacity="0.92"/>
-              </svg>`
-      },
-      {
-        id: 4,
-        title: "Monolith Mono",
-        category: "Minimalist",
-        tag: "Clean",
-        desc: "Ultra-clean geometric avatar with balanced negative space that looks sharp at any resolution.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="100" cy="100" r="100" fill="#111827"/>
-                <circle cx="100" cy="100" r="76" fill="none" stroke="#374151" stroke-width="2"/>
-                <circle cx="100" cy="78" r="24" fill="#f8fafc"/>
-                <path d="M54 162 C54 126, 146 126, 146 162" fill="#5865F2"/>
-              </svg>`
-      },
-      {
-        id: 5,
-        title: "Neon Pulse 2099",
-        category: "Cyberpunk",
-        tag: "Glowing",
-        desc: "Electric cyan and magenta cyber-grid portrait crafted for dark-mode Discord themes.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#090d16"/>
-                    <stop offset="100%" stop-color="#1e1b4b"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="100" fill="url(#g5)"/>
-                <circle cx="100" cy="100" r="72" fill="none" stroke="#ec4899" stroke-width="5"/>
-                <circle cx="100" cy="100" r="58" fill="none" stroke="#22d3ee" stroke-width="3"/>
-                <polygon points="100,56 134,124 66,124" fill="none" stroke="#f8fafc" stroke-width="4"/>
-                <circle cx="100" cy="102" r="10" fill="#22d3ee"/>
-              </svg>`
-      },
-      {
-        id: 6,
-        title: "Synthwave Fox",
-        category: "Gaming",
-        tag: "Mascot",
-        desc: "Stylized low-poly fox emblem with vibrant sunset tones for streamers and creators.",
-        svg: `<svg viewBox="0 0 200 200" class="w-full h-full rounded-full" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="g6" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#7e22ce"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="100" cy="100" r="100" fill="url(#g6)"/>
-                <polygon points="56,54 84,86 58,112" fill="#fff7ed"/>
-                <polygon points="144,54 116,86 142,112" fill="#fff7ed"/>
-                <polygon points="58,112 100,78 142,112 100,156" fill="#ffedd5"/>
-                <polygon points="84,112 100,126 116,112 100,156" fill="#ffffff"/>
-                <circle cx="100" cy="148" r="6" fill="#1e1b4b"/>
-              </svg>`
-      }
-    ];
+                    <div class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                        <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center" id="user-avatar-initials">
+                            BG
+                        </div>
+                        <div class="text-left leading-tight">
+                            <div class="text-xs font-bold text-slate-800" id="header-user-name">Begeleider</div>
+                            <div class="text-[11px] text-slate-500" id="header-user-role">Persoonlijk Begeleider</div>
+                        </div>
+                    </div>
 
-    const pfpGrid = document.getElementById('pfpGrid');
-    const filterButtons = document.querySelectorAll('.filter-btn');
-
-    // Render PFP cards based on selected category
-    function renderCards(filter = 'all') {
-      const filtered = filter === 'all'
-        ? pfpItems
-        : pfpItems.filter(item => item.category === filter);
-
-      pfpGrid.innerHTML = filtered.map(item => `
-        <div class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">
-                ${item.category}
-              </span>
-              <span class="text-xs font-bold text-cyan-400">
-                #${item.tag}
-              </span>
+                    <button type="button" onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Uitloggen</span>
+                    </button>
+                </div>
             </div>
-            <div onclick="openModal(${item.id})" class="w-32 h-32 mx-auto my-3 rounded-full p-1 bg-gradient-to-tr from-blurple via-indigo-400 to-cyan-400 shadow-lg cursor-pointer group">
-              <div class="w-full h-full rounded-full overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                ${item.svg}
-              </div>
+        </header>
+
+        <!-- Hoofdinhoud Container -->
+        <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+
+            <!-- Statistieken Balk -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Actieve Cliënten</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="stat-clients">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-house-user"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Totaal Rapportages</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="stat-reports">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-file-medical"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vandaag Gerapporteerd</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1" id="stat-today">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Aandacht / Urgent</p>
+                        <p class="text-2xl font-bold text-amber-600 mt-1" id="stat-attention">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
             </div>
-            <h3 class="font-display font-bold text-lg text-white text-center mt-4">${item.title}</h3>
-            <p class="text-xs sm:text-sm text-slate-400 text-center mt-1.5 leading-relaxed">
-              ${item.desc}
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-white/10 flex items-center gap-2">
-            <button onclick="openModal(${item.id})" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
-              Preview Avatar
-            </button>
-            <a href="https://discord.gg/e8nb5r2UJB" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 rounded-xl bg-blurple/20 hover:bg-blurple text-[#c9cdfb] hover:text-white text-xs font-bold transition-colors">
-              Get on Discord
-            </a>
-          </div>
+
+            <!-- Grid Layout: Links Cliënten + Nieuwe Rapportage, Rechts Tijdlijn -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LINKER KOLOM (5 kolommen op desktop): Cliënten & Rapportage Formulier -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Kaart 1: Cliënten Overzicht & Toevoegen -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-users text-teal-600"></i>
+                                <span>Bewoners / Cliënten</span>
+                            </h2>
+                            <button type="button" onclick="toggleNewClientModal(true)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i>Nieuwe cliënt
+                            </button>
+                        </div>
+                        <div class="p-4 max-h-56 overflow-y-auto divide-y divide-slate-100" id="clients-list">
+                            <!-- Dynamisch gevuld via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kaart 2: Rapportage Opstellen / Bewerken -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-teal-900 to-slate-800 text-white">
+                            <h2 class="font-bold text-sm flex items-center gap-2" id="report-form-title">
+                                <i class="fa-solid fa-pen-to-square text-teal-300"></i>
+                                <span>Nieuwe Dagrapportage Opstellen</span>
+                            </h2>
+                            <button type="button" id="cancel-edit-btn" onclick="resetReportForm()" class="hidden text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+                                Annuleren
+                            </button>
+                        </div>
+
+                        <form id="report-form" onsubmit="handleSaveReport(event)" class="p-5 space-y-4">
+                            <input type="hidden" id="edit-report-id" value="">
+
+                            <!-- Cliënt Selectie -->
+                            <div>
+                                <label for="report-client" class="block text-xs font-semibold text-slate-600 mb-1">Cliënt *</label>
+                                <select id="report-client" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                                    <!-- Dynamisch gevuld -->
+                                </select>
+                            </div>
+
+                            <!-- Datum & Dienst -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="report-date" class="block text-xs font-semibold text-slate-600 mb-1">Datum *</label>
+                                    <input type="date" id="report-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                                </div>
+                                <div>
+                                    <label for="report-shift" class="block text-xs font-semibold text-slate-600 mb-1">Dienst *</label>
+                                    <select id="report-shift" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                                        <option value="Ochtenddienst">Ochtenddienst (07:30 - 15:30)</option>
+                                        <option value="Avonddienst">Avonddienst (15:00 - 23:00)</option>
+                                        <option value="Nachtdienst">Nachtdienst (22:45 - 07:45)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Categorie / Zorgdomein -->
+                            <div>
+                                <label for="report-category" class="block text-xs font-semibold text-slate-600 mb-1">Zorgdomein / Categorie *</label>
+                                <select id="report-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition">
+                                    <option value="Algemeen welzijn">Algemeen welzijn &amp; stemming</option>
+                                    <option value="Medicatie">Medicatie &amp; gezondheid</option>
+                                    <option value="Dagbesteding">Dagbesteding &amp; participatie</option>
+                                    <option value="Huishouden & Zelfredzaamheid">Huishouden &amp; zelfredzaamheid</option>
+                                    <option value="Begeleidingsgesprek">Begeleidingsgesprek / Zorgplan</option>
+                                    <option value="Incident / Bijzonderheid">Incident / Bijzonderheid</option>
+                                </select>
+                            </div>
+
+                            <!-- Stemming / Status Indicator -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status / Signaleringsniveau *</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="report-status" value="Goed" checked class="peer sr-only">
+                                        <div class="text-center py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800 transition">
+                                            <i class="fa-regular fa-face-smile block text-base mb-0.5 text-emerald-600"></i>Goed
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="report-status" value="Neutraal" class="peer sr-only">
+                                        <div class="text-center py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-500 peer-checked:text-sky-800 transition">
+                                            <i class="fa-regular fa-face-meh block text-base mb-0.5 text-sky-600"></i>Neutraal
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="report-status" value="Aandacht nodig" class="peer sr-only">
+                                        <div class="text-center py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-800 transition">
+                                            <i class="fa-solid fa-circle-exclamation block text-base mb-0.5 text-amber-600"></i>Aandacht
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="report-status" value="Urgent" class="peer sr-only">
+                                        <div class="text-center py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-800 transition">
+                                            <i class="fa-solid fa-bell block text-base mb-0.5 text-rose-600"></i>Urgent
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Rapportagetekst -->
+                            <div>
+                                <label for="report-text" class="block text-xs font-semibold text-slate-600 mb-1">Rapportage (Objectieve observatie &amp; afspraken) *</label>
+                                <textarea id="report-text" rows="5" required placeholder="Beschrijf objectief het verloop van de dienst, afspraken met de cliënt en eventuele vervolgacties..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span id="report-submit-label">Rapportage Opslaan</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RECHTER KOLOM (7 kolommen op desktop): Rapportage Overzicht & Filters -->
+                <div class="lg:col-span-7 space-y-4">
+                    
+                    <!-- Zoek- en Filterbalk -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i class="fa-solid fa-timeline text-teal-600"></i>
+                                <span>Rapportage Tijdlijn</span>
+                            </h2>
+                            <button type="button" onclick="window.print()" class="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                <i class="fa-solid fa-print mr-1.5"></i>Afdrukken / PDF
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <!-- Zoekveld -->
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                                <input type="text" id="filter-search" oninput="renderReports()" placeholder="Zoek op trefwoord..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+
+                            <!-- Filter Cliënt -->
+                            <select id="filter-client" onchange="renderReports()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="ALL">Alle cliënten</option>
+                            </select>
+
+                            <!-- Filter Categorie / Status -->
+                            <select id="filter-status" onchange="renderReports()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="ALL">Alle statussen</option>
+                                <option value="Goed">Status: Goed</option>
+                                <option value="Neutraal">Status: Neutraal</option>
+                                <option value="Aandacht nodig">Status: Aandacht nodig</option>
+                                <option value="Urgent">Status: Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Lijst met Rapportage Kaarten -->
+                    <div id="reports-timeline" class="space-y-4">
+                        <!-- Dynamisch gevuld via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 1: NIEUWE CLIËNT TOEVOEGEN
+         ===================================================================== -->
+    <div id="client-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">Nieuwe Cliënt Registreren</h3>
+                <button type="button" onclick="toggleNewClientModal(false)" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddClient(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Naam Cliënt *</label>
+                    <input type="text" id="new-client-name" required placeholder="Bijv. Dhr. J. Bakker" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Woonunit / Kamer *</label>
+                        <input type="text" id="new-client-room" required placeholder="Bijv. Appartement 12B" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Zorgindicatie</label>
+                        <input type="text" id="new-client-indication" placeholder="Bijv. WMO / WLZ GGZ" value="WMO Begeleid Wonen" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Persoonlijk Begeleider</label>
+                    <input type="text" id="new-client-pb" placeholder="Naam van PB'er" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="toggleNewClientModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Annuleren</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">Cliënt Opslaan</button>
+                </div>
+            </form>
         </div>
-      `).join('');
-    }
+    </div>
 
-    // Filter button click handlers
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach(b => {
-          b.classList.remove('bg-blurple', 'text-white', 'shadow-md', 'shadow-blurple/30', 'font-bold');
-          b.classList.add('bg-white/5', 'text-slate-300', 'border', 'border-white/10', 'font-semibold');
-        });
-        btn.classList.remove('bg-white/5', 'text-slate-300', 'border', 'border-white/10', 'font-semibold');
-        btn.classList.add('bg-blurple', 'text-white', 'shadow-md', 'shadow-blurple/30', 'font-bold');
+    <!-- =====================================================================
+         MODAL 2: BROWSER OPSLAG BACK-UP & HERSTELLEN (Cross-browser overdracht)
+         ===================================================================== -->
+    <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-database text-teal-400"></i>
+                    <span>Gegevens Opslaan &amp; Browser Overdracht</span>
+                </h3>
+                <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Alle accounts, cliënten en rapportages worden automatisch opgeslagen in je huidige browser (<code class="bg-slate-100 px-1 py-0.5 rounded">localStorage</code>). Wil je jouw gegevens meenemen naar een andere browser (bijv. Chrome, Safari, Edge of Firefox) of een reservekopie bewaren? Gebruik onderstaande knoppen.
+                </p>
 
-        renderCards(btn.getAttribute('data-filter'));
-      });
-    });
+                <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 flex items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-teal-950 text-sm">1. Back-up bestand downloaden</h4>
+                        <p class="text-xs text-teal-800 mt-0.5">Sla alle accounts en rapportages op als een JSON-bestand.</p>
+                    </div>
+                    <button type="button" onclick="downloadBackupFile()" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-download mr-1.5"></i>Downloaden
+                    </button>
+                </div>
 
-    // Copy invite link to clipboard with fallback & toast feedback
-    let toastTimeout;
-    function copyInviteLink() {
-      const inviteUrl = 'https://discord.gg/e8nb5r2UJB';
-      const tempInput = document.createElement('textarea');
-      tempInput.value = inviteUrl;
-      tempInput.setAttribute('readonly', '');
-      tempInput.style.position = 'absolute';
-      tempInput.style.left = '-9999px';
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-      } catch (err) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(inviteUrl).catch(() => {});
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">2. Back-up herstellen / inladen</h4>
+                        <p class="text-xs text-slate-600 mt-0.5">Selecteer een eerder gedownload Freddo GGZ back-upbestand.</p>
+                    </div>
+                    <input type="file" id="restore-file-input" accept=".json" onchange="handleRestoreFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT APPLICATIE LOGICA
+         ===================================================================== -->
+    <script>
+        /**
+         * Freddo GGZ - Begeleid Wonen & Zorg
+         * Volledig zelfstandige client-side opslag & rapportage engine.
+         */
+
+        const STORAGE_KEYS = {
+            USERS: 'freddo_ggz_users_v1',
+            SESSION: 'freddo_ggz_session_v1',
+            CLIENTS: 'freddo_ggz_clients_v1',
+            REPORTS: 'freddo_ggz_reports_v1'
+        };
+
+        let lastGeneratedCredentials = null;
+
+        // ---------------------------------------------------------------------
+        // 1. INITIALISATIE & STANDAARD DATA
+        // ---------------------------------------------------------------------
+        function initializeStorage() {
+            try {
+                // Standaard gebruiker aanmaken als er nog geen gebruikers zijn
+                if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+                    const defaultUsers = [
+                        {
+                            id: 'usr_1',
+                            username: 'admin',
+                            password: 'freddo2026',
+                            fullName: 'Sanne de Vries',
+                            role: 'Persoonlijk Begeleider'
+                        }
+                    ];
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(defaultUsers));
+                }
+
+                // Standaard cliënten voor begeleid wonen
+                if (!localStorage.getItem(STORAGE_KEYS.CLIENTS)) {
+                    const defaultClients = [
+                        { id: 'cli_1', name: 'Dhr. M. van Dijk', room: 'Unit A - App. 01', indication: 'WMO Begeleid Wonen', pb: 'Sanne de Vries' },
+                        { id: 'cli_2', name: 'Mevr. L. Jansen', room: 'Unit A - App. 04', indication: 'WLZ GGZ Wonen 3', pb: 'Sanne de Vries' },
+                        { id: 'cli_3', name: 'Dhr. K. El Idrissi', room: 'Unit B - App. 08', indication: 'WMO Beschermd Wonen', pb: 'Team Noord' }
+                    ];
+                    localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(defaultClients));
+                }
+
+                // Standaard voorbeeldrapportages
+                if (!localStorage.getItem(STORAGE_KEYS.REPORTS)) {
+                    const today = new Date().toISOString().split('T')[0];
+                    const defaultReports = [
+                        {
+                            id: 'rep_101',
+                            clientId: 'cli_1',
+                            date: today,
+                            shift: 'Ochtenddienst',
+                            category: 'Algemeen welzijn',
+                            status: 'Goed',
+                            text: 'Dhr. van Dijk was om 08:30 uur wakker en kwam rustig naar de gezamenlijke huiskamer voor het ontbijt. Medicatie onder toezicht ingenomen. Geeft aan zin te hebben in de dagbesteding op de stadsboerderij.',
+                            authorName: 'Sanne de Vries',
+                            authorRole: 'Persoonlijk Begeleider',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'rep_102',
+                            clientId: 'cli_2',
+                            date: today,
+                            shift: 'Avonddienst',
+                            category: 'Huishouden & Zelfredzaamheid',
+                            status: 'Aandacht nodig',
+                            text: 'Samen met mevr. Jansen de boodschappenlijst doorgenomen. Mevrouw voelde zich eind van de middag wat overprikkeld door geluid op de gang. Afgesproken om vanavond vroeg rust te pakken en morgenochtend samen de kamer op te ruimen.',
+                            authorName: 'Sanne de Vries',
+                            authorRole: 'Persoonlijk Begeleider',
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(defaultReports));
+                }
+            } catch (err) {
+                console.error('Fout bij initialiseren van browseropslag:', err);
+                showToast('Let op: Browseropslag lijkt beperkt in deze privé-modus.', 'error');
+            }
         }
-      }
-      document.body.removeChild(tempInput);
 
-      const toast = document.getElementById('toast');
-      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-      }, 3200);
-    }
+        // ---------------------------------------------------------------------
+        // 2. HULPFUNCTIES VOOR DATA LEZEN & SCHRIJVEN
+        // ---------------------------------------------------------------------
+        function getUsers() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+        }
 
-    // Avatar Preview Modal Controls
-    function openModal(id) {
-      const item = pfpItems.find(p => p.id === id);
-      if (!item) return;
-      document.getElementById('modalAvatarBox').innerHTML = item.svg;
-      document.getElementById('modalCategory').textContent = item.category;
-      document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('modalDesc').textContent = item.desc;
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+        }
 
-      const modal = document.getElementById('previewModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+        function getClients() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
+        }
 
-    function closeModal() {
-      const modal = document.getElementById('previewModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+        function saveClients(clients) {
+            localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients));
+        }
 
-    // Close modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
-    });
+        function getReports() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS) || '[]');
+        }
 
-    // Initial render
-    renderCards('all');
-  </script>
+        function saveReports(reports) {
+            localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+        }
+
+        function getCurrentSession() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. AUTHENTICATIE: INLOGGEN, REGISTREREN & INLOGGEGEVENS VERGETEN
+        // ---------------------------------------------------------------------
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnRegister = document.getElementById('tab-btn-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                btnLogin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-teal-800 shadow-sm';
+                btnRegister.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                btnRegister.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-teal-800 shadow-sm';
+                btnLogin.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+        }
+
+        /**
+         * Genereert een nieuwe random gebruikersnaam + random wachtwoord,
+         * slaat dit account direct op in localStorage en logt het uitgebreid in console.log.
+         */
+        function handleForgotCredentials() {
+            const prefixes = ['zorg', 'freddo', 'begeleider', 'wooncoach', 'team'];
+            const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const newUsername = `${randomPrefix}.${randomNum}`;
+
+            // Genereer veilig, leesbaar random wachtwoord
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#';
+            let newPassword = '';
+            for (let i = 0; i < 10; i++) {
+                newPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+
+            // Sla op als nieuw herstel-account in browseropslag
+            const users = getUsers();
+            const recoveryUser = {
+                id: 'usr_' + Date.now(),
+                username: newUsername,
+                password: newPassword,
+                fullName: `Herstel Begeleider (${randomNum})`,
+                role: 'Persoonlijk Begeleider'
+            };
+            users.push(recoveryUser);
+            saveUsers(users);
+
+            lastGeneratedCredentials = { username: newUsername, password: newPassword };
+
+            // Log duidelijk in de browser Console (F12)
+            console.log('%c[Freddo GGZ - Inloggegevens Herstel]', 'color: #0d9488; font-weight: bold; font-size: 14px;');
+            console.log(`Nieuwe Gebruikersnaam: ${newUsername}`);
+            console.log(`Nieuw Wachtwoord:      ${newPassword}`);
+            console.log('Status: Direct opgeslagen in browser localStorage.');
+
+            // Toon ook visueel op de pagina voor optimaal gebruiksgemak
+            document.getElementById('generated-username').textContent = newUsername;
+            document.getElementById('generated-password').textContent = newPassword;
+            document.getElementById('forgot-result-box').classList.remove('hidden');
+
+            switchAuthTab('login');
+            showToast('Nieuwe random inloggegevens gegenereerd & in console.log geplaatst!', 'info');
+        }
+
+        function fillGeneratedCredentials() {
+            if (!lastGeneratedCredentials) return;
+            document.getElementById('login-username').value = lastGeneratedCredentials.username;
+            document.getElementById('login-password').value = lastGeneratedCredentials.password;
+            showToast('Gegevens ingevuld! Klik op Inloggen of log direct in.', 'success');
+            // Automatisch inloggen uitvoeren voor directe werking
+            performLogin(lastGeneratedCredentials.username, lastGeneratedCredentials.password);
+        }
+
+        function copyGeneratedCredentials() {
+            if (!lastGeneratedCredentials) return;
+            const text = `Freddo GGZ Inloggegevens - Gebruikersnaam: ${lastGeneratedCredentials.username} | Wachtwoord: ${lastGeneratedCredentials.password}`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Inloggegevens gekopieerd naar klembord!', 'success');
+        }
+
+        function fillDemoAccount() {
+            document.getElementById('login-username').value = 'admin';
+            document.getElementById('login-password').value = 'freddo2026';
+            showToast('Demo-account (admin) ingevuld.', 'info');
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const role = document.getElementById('reg-role').value;
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            const users = getUsers();
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast('Deze gebruikersnaam bestaat al. Kies een andere.', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                username,
+                password,
+                fullName,
+                role
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+
+            console.log(`%c[Freddo GGZ] Nieuw account aangemaakt: ${username}`, 'color: #0d9488; font-weight: bold;');
+            showToast(`Account voor ${fullName} aangemaakt en opgeslagen!`, 'success');
+
+            // Automatisch inloggen na registratie
+            performLogin(username, password);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            performLogin(username, password);
+        }
+
+        function performLogin(username, password) {
+            const users = getUsers();
+            const matchedUser = users.find(
+                u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+            );
+
+            if (!matchedUser) {
+                showToast('Onjuiste gebruikersnaam of wachtwoord. Gebruik eventueel "Inloggegevens vergeten?".', 'error');
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(matchedUser));
+            showToast(`Welkom terug, ${matchedUser.fullName}!`, 'success');
+            renderApp();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            document.getElementById('login-password').value = '';
+            showToast('Je bent veilig uitgelogd.', 'info');
+            renderApp();
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. DASHBOARD, CLIËNTEN & RAPPORTAGE LOGICA
+        // ---------------------------------------------------------------------
+        function renderApp() {
+            const session = getCurrentSession();
+            const authScreen = document.getElementById('auth-screen');
+            const appScreen = document.getElementById('app-screen');
+
+            if (!session) {
+                authScreen.classList.remove('hidden');
+                appScreen.classList.add('hidden');
+                return;
+            }
+
+            authScreen.classList.add('hidden');
+            appScreen.classList.remove('hidden');
+
+            // Gebruikersinfo in header zetten
+            document.getElementById('header-user-name').textContent = session.fullName;
+            document.getElementById('header-user-role').textContent = session.role;
+            const initials = session.fullName
+                .split(' ')
+                .map(part => part[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+            document.getElementById('user-avatar-initials').textContent = initials || 'GGZ';
+
+            // Standaard datum van vandaag invullen in rapportageformulier
+            const dateInput = document.getElementById('report-date');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
+            renderClients();
+            renderReports();
+            updateStats();
+        }
+
+        function updateStats() {
+            const clients = getClients();
+            const reports = getReports();
+            const today = new Date().toISOString().split('T')[0];
+
+            const todayCount = reports.filter(r => r.date === today).length;
+            const attentionCount = reports.filter(r => r.status === 'Aandacht nodig' || r.status === 'Urgent').length;
+
+            document.getElementById('stat-clients').textContent = clients.length;
+            document.getElementById('stat-reports').textContent = reports.length;
+            document.getElementById('stat-today').textContent = todayCount;
+            document.getElementById('stat-attention').textContent = attentionCount;
+        }
+
+        function renderClients() {
+            const clients = getClients();
+            const listContainer = document.getElementById('clients-list');
+            const reportSelect = document.getElementById('report-client');
+            const filterSelect = document.getElementById('filter-client');
+
+            const currentFilterVal = filterSelect.value;
+            const currentReportVal = reportSelect.value;
+
+            listContainer.innerHTML = '';
+            reportSelect.innerHTML = '';
+            filterSelect.innerHTML = '<option value="ALL">Alle cliënten</option>';
+
+            clients.forEach(client => {
+                // 1. Lijst item in linker kaart
+                const item = document.createElement('div');
+                item.className = 'py-2.5 px-2 flex items-center justify-between hover:bg-slate-50 rounded-xl transition cursor-pointer';
+                item.onclick = () => {
+                    document.getElementById('filter-client').value = client.id;
+                    document.getElementById('report-client').value = client.id;
+                    renderReports();
+                    showToast(`Gefilterd op ${client.name}`, 'info');
+                };
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center">
+                            ${client.name.replace(/[^A-Z]/g, '').substring(0, 2) || 'CL'}
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">${escapeHtml(client.name)}</div>
+                            <div class="text-[11px] text-slate-500">${escapeHtml(client.room)} • ${escapeHtml(client.indication)}</div>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-lg">Selecteer</span>
+                `;
+                listContainer.appendChild(item);
+
+                // 2. Optie in rapportage formulier
+                const opt1 = document.createElement('option');
+                opt1.value = client.id;
+                opt1.textContent = `${client.name} (${client.room})`;
+                reportSelect.appendChild(opt1);
+
+                // 3. Optie in filter dropdown
+                const opt2 = document.createElement('option');
+                opt2.value = client.id;
+                opt2.textContent = client.name;
+                filterSelect.appendChild(opt2);
+            });
+
+            if (currentFilterVal) filterSelect.value = currentFilterVal;
+            if (currentReportVal) reportSelect.value = currentReportVal;
+        }
+
+        function toggleNewClientModal(show) {
+            const modal = document.getElementById('client-modal');
+            if (show) {
+                const session = getCurrentSession();
+                if (session) {
+                    document.getElementById('new-client-pb').value = session.fullName;
+                }
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleAddClient(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-client-name').value.trim();
+            const room = document.getElementById('new-client-room').value.trim();
+            const indication = document.getElementById('new-client-indication').value.trim() || 'WMO Begeleid Wonen';
+            const pb = document.getElementById('new-client-pb').value.trim() || 'Team Begeleiding';
+
+            const clients = getClients();
+            const newClient = {
+                id: 'cli_' + Date.now(),
+                name,
+                room,
+                indication,
+                pb
+            };
+
+            clients.push(newClient);
+            saveClients(clients);
+
+            document.getElementById('new-client-name').value = '';
+            document.getElementById('new-client-room').value = '';
+            toggleNewClientModal(false);
+
+            renderClients();
+            updateStats();
+            document.getElementById('report-client').value = newClient.id;
+            showToast(`Cliënt ${name} succesvol toegevoegd!`, 'success');
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. RAPPORTAGES OPSLAAN, BEWERKEN, FILTEREN & VERWIJDEREN
+        // ---------------------------------------------------------------------
+        function handleSaveReport(event) {
+            event.preventDefault();
+            const session = getCurrentSession();
+            if (!session) return;
+
+            const editId = document.getElementById('edit-report-id').value;
+            const clientId = document.getElementById('report-client').value;
+            const date = document.getElementById('report-date').value;
+            const shift = document.getElementById('report-shift').value;
+            const category = document.getElementById('report-category').value;
+            const status = document.querySelector('input[name="report-status"]:checked').value;
+            const text = document.getElementById('report-text').value.trim();
+
+            if (!text) {
+                showToast('Vul een rapportagetekst in.', 'error');
+                return;
+            }
+
+            let reports = getReports();
+
+            if (editId) {
+                // Bestaande rapportage bijwerken
+                reports = reports.map(rep => {
+                    if (rep.id === editId) {
+                        return {
+                            ...rep,
+                            clientId,
+                            date,
+                            shift,
+                            category,
+                            status,
+                            text,
+                            updatedAt: new Date().toISOString()
+                        };
+                    }
+                    return rep;
+                });
+                showToast('Rapportage bijgewerkt en opgeslagen!', 'success');
+            } else {
+                // Nieuwe rapportage toevoegen
+                const newReport = {
+                    id: 'rep_' + Date.now(),
+                    clientId,
+                    date,
+                    shift,
+                    category,
+                    status,
+                    text,
+                    authorName: session.fullName,
+                    authorRole: session.role,
+                    createdAt: new Date().toISOString()
+                };
+                reports.unshift(newReport);
+                showToast('Nieuwe rapportage opgeslagen in het dossier!', 'success');
+            }
+
+            saveReports(reports);
+            resetReportForm();
+            renderReports();
+            updateStats();
+        }
+
+        function editReport(reportId) {
+            const reports = getReports();
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+
+            document.getElementById('edit-report-id').value = report.id;
+            document.getElementById('report-client').value = report.clientId;
+            document.getElementById('report-date').value = report.date;
+            document.getElementById('report-shift').value = report.shift;
+            document.getElementById('report-category').value = report.category;
+            document.getElementById('report-text').value = report.text;
+
+            const statusRadios = document.querySelectorAll('input[name="report-status"]');
+            statusRadios.forEach(radio => {
+                radio.checked = (radio.value === report.status);
+            });
+
+            document.getElementById('report-form-title').innerHTML = '<i class="fa-solid fa-pen text-amber-300"></i><span>Rapportage Bewerken</span>';
+            document.getElementById('report-submit-label').textContent = 'Wijzigingen Opslaan';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            document.getElementById('report-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetReportForm() {
+            document.getElementById('edit-report-id').value = '';
+            document.getElementById('report-text').value = '';
+            document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="report-status"][value="Goed"]').checked = true;
+
+            document.getElementById('report-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-teal-300"></i><span>Nieuwe Dagrapportage Opstellen</span>';
+            document.getElementById('report-submit-label').textContent = 'Rapportage Opslaan';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function deleteReport(reportId) {
+            let reports = getReports();
+            reports = reports.filter(r => r.id !== reportId);
+            saveReports(reports);
+            renderReports();
+            updateStats();
+            showToast('Rapportage verwijderd uit de tijdlijn.', 'info');
+        }
+
+        function renderReports() {
+            const reports = getReports();
+            const clients = getClients();
+            const container = document.getElementById('reports-timeline');
+
+            const searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+            const filterClient = document.getElementById('filter-client').value;
+            const filterStatus = document.getElementById('filter-status').value;
+
+            const clientMap = {};
+            clients.forEach(c => { clientMap[c.id] = c; });
+
+            const filtered = reports.filter(rep => {
+                if (filterClient !== 'ALL' && rep.clientId !== filterClient) return false;
+                if (filterStatus !== 'ALL' && rep.status !== filterStatus) return false;
+                if (searchQuery) {
+                    const clientName = (clientMap[rep.clientId]?.name || '').toLowerCase();
+                    const haystack = `${rep.text} ${rep.category} ${rep.shift} ${rep.authorName} ${clientName}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-slate-200/80 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-sm">Geen rapportages gevonden</h3>
+                        <p class="text-xs text-slate-500">Pas de zoekfilters aan of stel links een nieuwe rapportage op.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rep => {
+                const client = clientMap[rep.clientId] || { name: 'Onbekende cliënt', room: '' };
+                const badgeStyle = getStatusBadgeStyle(rep.status);
+                const formattedDate = formatDateNL(rep.date);
+
+                return `
+                    <article class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-slate-900 text-sm">${escapeHtml(client.name)}</span>
+                                    <span class="text-xs text-slate-400">• ${escapeHtml(client.room)}</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1 text-xs text-slate-500 flex-wrap">
+                                    <span class="font-medium text-slate-700"><i class="fa-regular fa-calendar mr-1 text-teal-600"></i>${formattedDate}</span>
+                                    <span>•</span>
+                                    <span>${escapeHtml(rep.shift)}</span>
+                                    <span>•</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${escapeHtml(rep.category)}</span>
+                                </div>
+                            </div>
+
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeStyle}">
+                                ${escapeHtml(rep.status)}
+                            </span>
+                        </div>
+
+                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(rep.text)}</p>
+
+                        <div class="pt-2 flex items-center justify-between text-xs text-slate-400">
+                            <div class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-nurse text-teal-600"></i>
+                                <span>Gerapporteerd door <strong class="text-slate-600">${escapeHtml(rep.authorName)}</strong> (${escapeHtml(rep.authorRole)})</span>
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="editReport('${rep.id}')" title="Bewerken" class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" onclick="deleteReport('${rep.id}')" title="Verwijderen" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function getStatusBadgeStyle(status) {
+            switch (status) {
+                case 'Goed':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                case 'Neutraal':
+                    return 'bg-sky-50 text-sky-700 border-sky-200';
+                case 'Aandacht nodig':
+                    return 'bg-amber-50 text-amber-800 border-amber-200';
+                case 'Urgent':
+                    return 'bg-rose-50 text-rose-700 border-rose-200';
+                default:
+                    return 'bg-slate-50 text-slate-700 border-slate-200';
+            }
+        }
+
+        function formatDateNL(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. CROSS-BROWSER BACK-UP & HERSTELLEN
+        // ---------------------------------------------------------------------
+        function openBackupModal() {
+            document.getElementById('backup-modal').classList.remove('hidden');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.add('hidden');
+        }
+
+        function downloadBackupFile() {
+            const backupData = {
+                app: 'Freddo GGZ - Begeleid Wonen',
+                exportedAt: new Date().toISOString(),
+                users: getUsers(),
+                clients: getClients(),
+                reports: getReports()
+            };
+
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(backupData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute('href', dataStr);
+            downloadAnchor.setAttribute('download', `freddo-ggz-backup-${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+
+            showToast('Back-upbestand gedownload! Je kunt dit in elke browser weer inladen.', 'success');
+        }
+
+        function handleRestoreFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.users && parsed.clients && parsed.reports) {
+                        saveUsers(parsed.users);
+                        saveClients(parsed.clients);
+                        saveReports(parsed.reports);
+                        closeBackupModal();
+                        renderApp();
+                        showToast('Alle gegevens en accounts succesvol hersteld in deze browser!', 'success');
+                    } else {
+                        showToast('Ongeldig Freddo GGZ back-upbestand.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Kon het bestand niet lezen. Controleer of het een geldig JSON-bestand is.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. NOTIFICATIES (TOASTS) & XSS BEVEILIGING
+        // ---------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-slate-900 text-white border-teal-500',
+                error: 'bg-rose-950 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-sky-400'
+            };
+
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-teal-400"></i>',
+                error: '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>',
+                info: '<i class="fa-solid fa-circle-info text-sky-400"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-l-4 text-xs font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${styles[type] || styles.info}`;
+            toast.innerHTML = `${icons[type] || icons.info}<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Start de applicatie zodra de pagina geladen is
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeStorage();
+            renderApp();
+        });
+    </script>
 </body>
 </html>
