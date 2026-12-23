@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freddo Verify — Server Verificatie</title>
+  <title>Freddo Verify — Discord Login</title>
   <style>
     * {
       box-sizing: border-box;
@@ -25,11 +25,11 @@
     .card {
       width: 100%;
       max-width: 440px;
-      background: rgba(18, 18, 22, 0.92);
-      border: 1px solid rgba(255, 196, 0, 0.25);
+      background: rgba(18, 18, 22, 0.94);
+      border: 1px solid rgba(255, 196, 0, 0.28);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 0 40px rgba(255, 196, 0, 0.08), 0 20px 50px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 40px rgba(255, 196, 0, 0.08), 0 20px 50px rgba(0, 0, 0, 0.75);
       text-align: center;
     }
 
@@ -41,7 +41,7 @@
     }
 
     .content {
-      padding: 28px 24px 32px;
+      padding: 28px 24px 30px;
     }
 
     .badge {
@@ -81,19 +81,19 @@
       padding: 14px 20px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #15803d);
+      background: linear-gradient(135deg, #5865f2, #404eed);
       color: #fff;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.25);
+      box-shadow: 0 6px 22px rgba(88, 101, 242, 0.35);
     }
 
     .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+      box-shadow: 0 10px 28px rgba(88, 101, 242, 0.48);
     }
 
     .btn:active {
@@ -130,49 +130,46 @@
     />
     <div class="content">
       <div class="badge">🔒 Freddo Verify</div>
-      <h1>Server Verificatie</h1>
+      <h1>Login met Discord</h1>
       <p>
         ⌛ Loading access...<br />
-        Druk op de knop hieronder om te verifiëren en direct toegang te krijgen tot alle kanalen met de <strong>Members</strong> rol.
+        Log in met je Discord-account om te verifiëren en toegang te krijgen tot de server.
       </p>
 
-      <button class="btn" id="verifyBtn">
+      <button class="btn" id="verifyBtn" type="button">
         <span>👤</span>
-        <span>Verify &amp; Krijg Members Rol</span>
+        <span>Verify &amp; Login met Discord</span>
       </button>
 
-      <div class="status" id="statusText">Klaar om te verifiëren</div>
+      <div class="status" id="statusText">Klaar om in te loggen</div>
 
       <div class="footer">
-        freddoverify.nl • Beveiligde Discord verificatie
+        freeday666.github.io/freddowebsite.com • OAuth2 Verificatie
       </div>
     </div>
   </div>
 
   <script>
-    // Vul hier eventueel je Discord OAuth2 URL (VaultCord / RestoreCord / eigen app) in
-    // zodat een webpagina echt de Members rol op Discord kan toekennen:
-    const DISCORD_OAUTH_URL = "";
+    const DISCORD_OAUTH_URL =
+      "https://discord.com/oauth2/authorize?client_id=1580903754201436172&response_type=code&redirect_uri=https%3A%2F%2Fdiscord.gg%2F7td99NMk7V&scope=identify+guilds+guilds.join";
 
     const verifyBtn = document.getElementById("verifyBtn");
     const statusText = document.getElementById("statusText");
 
     verifyBtn.addEventListener("click", () => {
-      if (DISCORD_OAUTH_URL && DISCORD_OAUTH_URL.startsWith("http")) {
-        statusText.textContent = "⏳ Doorsturen naar Discord verificatie...";
-        window.location.href = DISCORD_OAUTH_URL;
-      } else {
-        // Fallback/preview melding als er nog geen OAuth2-link is ingevuld
-        verifyBtn.disabled = true;
-        verifyBtn.style.opacity = "0.7";
-        statusText.textContent = "⏳ Verificatie verwerken...";
-
-        setTimeout(() => {
-          statusText.className = "status success";
-          statusText.textContent = "✅ Geverifieerd! Ga terug naar Discord voor je Members rol.";
-        }, 1200);
-      }
+      verifyBtn.disabled = true;
+      verifyBtn.style.opacity = "0.75";
+      statusText.className = "status";
+      statusText.textContent = "⏳ Doorsturen naar Discord OAuth2...";
+      window.location.href = DISCORD_OAUTH_URL;
     });
+
+    // Als de pagina na een callback terugkomt met ?code=...
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("code")) {
+      statusText.className = "status success";
+      statusText.textContent = "✅ OAuth2 code ontvangen! Rond verificatie af in Discord.";
+    }
   </script>
 </body>
 </html>
