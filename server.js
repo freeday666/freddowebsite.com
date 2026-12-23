@@ -1,52 +1,61 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname !== "/callback") {
+      return new Response("OK", { status: 200 });
+    }
 
-const PORT = process.env.PORT || 3000;
+    const code = url.searchParams.get("code");
+    if (!code) {
+      return Response.redirect("https://freeday666.github.io/freddowebsite.com/?error=missing_code", 302);
+    }
 
-const server = http.createServer((req, res) => {
-    const pathname = decodeURIComponent(
-        new URL(req.url, `http://${req.headers.host}`).pathname
+    // 1. Code omwisselen voor access_token
+    const tokenRes = await fetch("https://discord.com/api/v10/oauth2/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: env.CLIENT_ID,
+        client_secret: env.CLIENT_SECRET,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: env.REDIRECT_URI,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      return Response.redirect("https://freeday666.github.io/freddowebsite.com/?error=token_failed", 302);
+    }
+    const tokenData = await tokenRes.json();
+
+    // 2. Gebruiker ophalen
+    const userRes = await fetch("https://discord.com/api/v10/users/@me", {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const user = await userRes.json();
+
+    // 3. Members rol geven (met bot token)
+    await fetch(
+      `https://discord.com/api/v10/guilds/${env.GUILD_ID}/members/${user.id}/roles/${env.ROLE_ID}`,
+      {
+        method: "PUT",
+        headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
+      }
     );
 
-    if (pathname === "/health") {
-        res.writeHead(200, { "Content-Type": "application/json" });
-        return res.end(JSON.stringify({ status: "Rotterdam Life online" }));
-    }
-
-    const requested = pathname === "/" ? "index.html" : pathname.slice(1);
-    const file = path.resolve(__dirname, requested);
-
-    if (!file.startsWith(path.resolve(__dirname) + path.sep) &&
-        file !== path.resolve(__dirname, "index.html")) {
-        res.writeHead(403);
-        return res.end("Forbidden");
-    }
-
-    fs.readFile(file, (error, data) => {
-        if (error) {
-            res.writeHead(404);
-            return res.end("Bestand niet gevonden");
-        }
-
-        const ext = path.extname(file);
-        const types = {
-            ".html": "text/html; charset=utf-8",
-            ".js": "text/javascript",
-            ".css": "text/css",
-            ".json": "application/json",
-            ".png": "image/png",
-            ".jpg": "image/jpeg"
-        };
-
-        res.writeHead(200, {
-            "Content-Type": types[ext] || "application/octet-stream"
-        });
-
-        res.end(data);
+    // 4. Ping in #verify kanaal sturen
+    await fetch(`https://discord.com/api/v10/channels/${env.VERIFY_CHANNEL_ID}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${env.BOT_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        content: `<@${user.id}> is geverifieerd en heeft de <@&${env.ROLE_ID}> rol gekregen!`,
+        allowed_mentions: { users: [user.id], roles: [env.ROLE_ID] },
+      }),
     });
-});
 
-server.listen(PORT, "0.0.0.0", () => {
-    console.log(`Rotterdam Life draait op poort ${PORT}`);
-});
+    return Response.redirect(env.SUCCESS_REDIRECT, 302);
+  },
+};
