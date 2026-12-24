@@ -1,499 +1,1295 @@
 
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b16">
-  <title>FREDDO HOSTING</title>
-  <style>
-    :root {
-      --bg: #080b16;
-      --panel: #11182a;
-      --panel2: #151f35;
-      --text: #f3f6ff;
-      --muted: #9aa8c4;
-      --cyan: #00e5ff;
-      --purple: #9b5cff;
-      --green: #39e58c;
-      --red: #ff5470;
-      --border: rgba(130,160,220,.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 15% 0%, #14264b 0, transparent 35%),
-        radial-gradient(circle at 90% 15%, #251343 0, transparent 30%),
-        var(--bg);
-      font-family: Inter, Arial, sans-serif;
-      min-height: 100vh;
-    }
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
-    .topbar {
-      height: 72px;
-      padding: 0 5%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8,11,22,.8);
-      backdrop-filter: blur(16px);
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-    .brand {
-      font-weight: 900;
-      letter-spacing: 2px;
-      font-size: 21px;
-    }
-    .brand span { color: var(--cyan); }
-    .top-actions { display: flex; gap: 12px; align-items: center; }
-    .container { width: min(1200px, 92%); margin: 36px auto; }
-    .hero {
-      padding: 36px;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      background: linear-gradient(120deg,rgba(0,229,255,.09),rgba(155,92,255,.10));
-      box-shadow: 0 15px 70px rgba(0,0,0,.2);
-    }
-    h1 { font-size: clamp(30px,5vw,48px); margin: 0 0 12px; }
-    h1 span { color: var(--cyan); }
-    p { color: var(--muted); line-height: 1.6; }
-    .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-weight: 800;
-      color: #06101a;
-      background: linear-gradient(100deg,var(--cyan),#7af5ff);
-      transition: .2s;
-    }
-    .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-    .btn.secondary {
-      color: var(--text);
-      background: var(--panel2);
-      border: 1px solid var(--border);
-    }
-    .btn.danger { color: white; background: var(--red); }
-    .btn.success { color: #06140c; background: var(--green); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4,1fr);
-      gap: 16px;
-      margin: 22px 0;
-    }
-    .stat, .panel, .bot-card {
-      background: rgba(17,24,42,.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .stat small { color: var(--muted); }
-    .stat strong { display: block; font-size: 28px; margin-top: 9px; }
-    .layout {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 20px;
-    }
-    .sidebar { display: flex; flex-direction: column; gap: 8px; }
-    .nav {
-      text-align: left;
-      padding: 13px 15px;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: transparent;
-    }
-    .nav.active, .nav:hover {
-      color: var(--cyan);
-      border-color: var(--border);
-      background: rgba(0,229,255,.07);
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .section h2 { margin-top: 0; }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .field { margin: 14px 0; }
-    label { display: block; margin-bottom: 7px; color: var(--muted); }
-    input, select {
-      width: 100%;
-      padding: 13px;
-      color: var(--text);
-      background: #080e1d;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--cyan); }
-    .bot-list { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
-    .bot-card { padding: 18px; }
-    .bot-card h3 { margin: 0 0 8px; }
-    .status { color: var(--muted); font-size: 13px; }
-    .dot {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      margin-right: 7px;
-    }
-    .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
-    .bot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .bot-actions .btn { padding: 9px 12px; font-size: 12px; }
-    .console {
-      background: #050810;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
-      height: 260px;
-      overflow: auto;
-      color: #9ef6c2;
-      font: 13px/1.7 Consolas, monospace;
-      white-space: pre-wrap;
-    }
-    .notice {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(0,229,255,.2);
-      background: rgba(0,229,255,.06);
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .hidden { display: none !important; }
-    footer { text-align: center; color: var(--muted); padding: 35px 10px; font-size: 13px; }
-    @media(max-width:850px) {
-      .grid { grid-template-columns: repeat(2,1fr); }
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { display: grid; grid-template-columns: repeat(2,1fr); }
-    }
-    @media(max-width:560px) {
-      .grid, .bot-list { grid-template-columns: 1fr; }
-      .hero { padding: 24px; }
-      .topbar { padding: 0 4%; }
-      .brand { font-size: 17px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoidHost — Gratis Discord Bot Hosting</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        discord: {
+                            blurple: '#5865F2',
+                            blurpleHover: '#4752C4',
+                            green: '#23A55A',
+                            yellow: '#F0B232',
+                            red: '#DA373C',
+                            darkest: '#111214',
+                            darker: '#1E1F22',
+                            dark: '#2B2D31',
+                            light: '#313338',
+                            border: '#3F4147',
+                            text: '#DBDEE1',
+                            muted: '#949BA4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Aangepaste scrollbars in Discord stijl */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E1F22;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3F4147;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5865F2;
+        }
+        body {
+            background-color: #111214;
+            color: #DBDEE1;
+        }
+        .console-output {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .dropzone-active {
+            border-color: #5865F2 !important;
+            background-color: rgba(88, 101, 242, 0.1) !important;
+        }
+    </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">FREDDO <span>HOSTING</span></div>
-    <div class="top-actions">
-      <span id="userLabel" class="status">Niet ingelogd</span>
-      <button class="btn" id="loginBtn">Discord login</button>
-      <button class="btn secondary hidden" id="logoutBtn">Uitloggen</button>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-discord-blurple selection:text-white">
+
+    <!-- Globale Toast Melding Container (vervanging voor alert) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. INLOGSCHERM / LANDINGSPAGINA            -->
+    <!-- ========================================== -->
+    <div id="login-view" class="min-h-screen flex flex-col relative overflow-hidden">
+        <!-- Achtergrond glow effecten -->
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-discord-blurple/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Header -->
+        <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-discord-blurple flex items-center justify-center shadow-lg shadow-discord-blurple/30">
+                    <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">VoidHost</h1>
+                    <p class="text-[11px] font-medium text-discord-muted -mt-1">GRATIS DISCORD BOT HOSTING</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Alle nodes online (EU-West)
+            </div>
+        </header>
+
+        <!-- Hero Content -->
+        <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 relative z-10">
+            <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Links: Introductie -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-discord-dark border border-discord-border text-xs font-semibold text-discord-blurple">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        100% Gratis • Geen Creditcard Nodig
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+                        Host je Discord bot <span class="text-transparent bg-clip-text bg-gradient-to-r from-discord-blurple to-indigo-400">24/7 gratis</span> in seconden.
+                    </h2>
+                    <p class="text-discord-muted text-base sm:text-lg max-w-xl mx-auto lg:mx-0">
+                        Upload je bestanden, beheer je <code class="text-xs bg-discord-dark px-1.5 py-0.5 rounded text-white">.env</code> en bekijk live console logs vanuit één modern Nederlands controlepaneel.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0 pt-2">
+                        <div class="bg-discord-darker border border-discord-border rounded-xl p-3 text-center">
+                            <div class="text-white font-bold text-lg">512 MB</div>
+                            <div class="text-xs text-discord-muted">RAM per bot</div>
+                        </div>
+                        <div class="bg-discord-darker border border-discord-border rounded-xl p-3 text-center">
+                            <div class="text-white font-bold text-lg">2 GB</div>
+                            <div class="text-xs text-discord-muted">NVMe Opslag</div>
+                        </div>
+                        <div class="bg-discord-darker border border-discord-border rounded-xl p-3 text-center">
+                            <div class="text-white font-bold text-lg">99.9%</div>
+                            <div class="text-xs text-discord-muted">Uptime SLA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rechts: Login Kaart -->
+                <div class="lg:col-span-5">
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+                        <div class="text-center space-y-1">
+                            <h3 class="text-xl font-bold text-white">Welkom terug!</h3>
+                            <p class="text-sm text-discord-muted">Log in om je Discord bots te beheren.</p>
+                        </div>
+
+                        <!-- OAuth2 Knop met exact opgegeven URL -->
+                        <a id="discord-oauth-btn" 
+                           href="https://discord.com/oauth2/authorize?client_id=1580903754201436172&response_type=code&redirect_uri=https%3A%2F%2Fdiscord.gg%2F7td99NMk7V&scope=identify+guilds+guilds.join"
+                           class="w-full flex items-center justify-center gap-3 bg-discord-blurple hover:bg-discord-blurpleHover text-white font-semibold py-3.5 px-4 rounded-xl transition-all shadow-lg shadow-discord-blurple/25 active:scale-[0.98]">
+                            <!-- Discord SVG Icoon -->
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                            </svg>
+                            Inloggen met Discord
+                        </a>
+
+                        <div class="relative flex py-1 items-center">
+                            <div class="flex-grow border-t border-discord-border"></div>
+                            <span class="flex-shrink mx-3 text-xs text-discord-muted font-medium">OF TEST DIRECT</span>
+                            <div class="flex-grow border-t border-discord-border"></div>
+                        </div>
+
+                        <!-- Direct / Demo Inloggen Knop -->
+                        <button id="demo-login-btn" type="button"
+                                class="w-full flex items-center justify-center gap-2 bg-discord-dark hover:bg-discord-light border border-discord-border text-white font-semibold py-3 px-4 rounded-xl transition-all active:scale-[0.98]">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-emerald-400"></i>
+                            Demo / Direct Inloggen
+                        </button>
+
+                        <!-- Uitleg over Redirect URI -->
+                        <div class="bg-discord-darkest/80 border border-amber-500/20 rounded-xl p-3.5 text-xs text-discord-muted space-y-1.5">
+                            <div class="flex items-center gap-1.5 text-amber-400 font-semibold">
+                                <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                                Let op: OAuth2 Redirect URI
+                            </div>
+                            <p class="leading-relaxed">
+                                De knop hierboven stuurt door naar <code class="text-white break-all">https://discord.gg/7td99NMk7V</code>. Voor echte automatische terugsturing naar dit dashboard moet je in het <strong>Discord Developer Portal</strong> de <code class="text-white">redirect_uri</code> aanpassen naar je eigen website/backend URL.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <h1>Jouw bots. <span>Jouw hosting.</span></h1>
-      <p>Beheer je Discord-bots vanaf één overzichtelijk hostingdashboard.</p>
-      <button class="btn" id="heroLogin">Inloggen met Discord</button>
-    </section>
+    <!-- ========================================== -->
+    <!-- 2. HOOFD DASHBOARD APPLICATIE              -->
+    <!-- ========================================== -->
+    <div id="dashboard-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Zijbalk (Sidebar) -->
+        <aside id="sidebar" class="w-full lg:w-64 bg-discord-darker border-b lg:border-b-0 lg:border-r border-discord-border flex flex-col shrink-0">
+            <!-- Logo -->
+            <div class="h-16 px-5 flex items-center justify-between border-b border-discord-border">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-discord-blurple flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-lg font-extrabold text-white tracking-tight">VoidHost</span>
+                </div>
+                <button id="mobile-menu-toggle" class="lg:hidden p-2 rounded-lg text-discord-muted hover:bg-discord-dark hover:text-white">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
 
-    <section id="dashboard" class="hidden">
-      <div class="grid">
-        <div class="stat"><small>Bot totaal</small><strong id="totalBots">0</strong></div>
-        <div class="stat"><small>Online bots</small><strong id="onlineBots">0</strong></div>
-        <div class="stat"><small>Runtime</small><strong>Node / Python</strong></div>
-        <div class="stat"><small>Account</small><strong id="accountStatus">Actief</strong></div>
-      </div>
+            <!-- Navigatie Links -->
+            <nav id="sidebar-nav" class="hidden lg:flex flex-col flex-1 p-3 gap-1">
+                <button data-tab="overview" class="nav-btn active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-white bg-discord-blurple/15 border border-discord-blurple/30">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-discord-blurple"></i>
+                    Overzicht & Bots
+                </button>
+                <button data-tab="console" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-discord-muted hover:bg-discord-dark hover:text-white border border-transparent">
+                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                    Live Console
+                </button>
+                <button data-tab="files" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-discord-muted hover:bg-discord-dark hover:text-white border border-transparent">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i>
+                    Bestandsbeheerder
+                </button>
+                <button data-tab="backend" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-discord-muted hover:bg-discord-dark hover:text-white border border-transparent">
+                    <i data-lucide="server-cog" class="w-4 h-4"></i>
+                    Echte Backend Code
+                </button>
+                <button data-tab="settings" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-discord-muted hover:bg-discord-dark hover:text-white border border-transparent">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    Instellingen & OAuth2
+                </button>
 
-      <div class="layout">
-        <aside class="sidebar">
-          <button class="nav active" data-section="bots">◈ Mijn bots</button>
-          <button class="nav" data-section="upload">＋ Bot uploaden</button>
-          <button class="nav" data-section="console">⌘ Console</button>
-          <button class="nav" data-section="settings">⚙ Instellingen</button>
+                <div class="mt-auto pt-4 border-t border-discord-border space-y-3">
+                    <!-- Actieve Bot Selector -->
+                    <div class="px-2">
+                        <label for="bot-selector" class="block text-[11px] font-semibold uppercase tracking-wider text-discord-muted mb-1.5">Actieve Bot</label>
+                        <select id="bot-selector" class="w-full bg-discord-darkest border border-discord-border rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-discord-blurple"></select>
+                    </div>
+
+                    <!-- Gebruikersprofiel -->
+                    <div class="flex items-center justify-between px-2 py-2 rounded-xl bg-discord-darkest/60">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-discord-blurple flex items-center justify-center text-white font-bold text-xs shrink-0" id="user-avatar">
+                                VH
+                            </div>
+                            <div class="min-w-0">
+                                <div id="user-name" class="text-xs font-semibold text-white truncate">Discord Gebruiker</div>
+                                <div class="text-[10px] text-emerald-400">Gratis Tier • Actief</div>
+                            </div>
+                        </div>
+                        <button id="logout-btn" title="Uitloggen" class="p-1.5 rounded-lg text-discord-muted hover:text-red-400 hover:bg-discord-dark transition-colors">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
         </aside>
 
-        <div>
-          <section class="section active panel" id="section-bots">
-            <div class="section-head">
-              <div><h2>Mijn bots</h2><p>Beheer je geïnstalleerde bots.</p></div>
-              <button class="btn" data-goto="upload">+ Nieuwe bot</button>
-            </div>
-            <div id="botList" class="bot-list">
-              <p>Nog geen bots geladen.</p>
-            </div>
-          </section>
+        <!-- Hoofdinhoud -->
+        <div class="flex-1 flex flex-col min-w-0 bg-discord-darkest">
+            <!-- Bovenste Balk -->
+            <header class="h-16 bg-discord-darker/80 backdrop-blur border-b border-discord-border px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <h2 id="page-title" class="text-base sm:text-lg font-bold text-white truncate">Overzicht & Bots</h2>
+                    <span id="header-bot-status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-discord-dark text-discord-muted border border-discord-border">
+                        <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                        Offline
+                    </span>
+                </div>
 
-          <section class="section panel" id="section-upload">
-            <h2>Bot uploaden</h2>
-            <p>Upload een ZIP-bestand met je botproject.</p>
-            <form id="uploadForm">
-              <div class="field">
-                <label for="botName">Botnaam</label>
-                <input id="botName" name="name" placeholder="Mijn Discord bot" required>
-              </div>
-              <div class="field">
-                <label for="runtime">Programmeertaal</label>
-                <select id="runtime" name="runtime">
-                  <option value="node">Node.js</option>
-                  <option value="python">Python</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="botFile">Bot ZIP-bestand</label>
-                <input id="botFile" name="file" type="file" accept=".zip" required>
-              </div>
-              <button class="btn" type="submit">Upload bot</button>
-            </form>
-            <p id="uploadMessage" class="status"></p>
-          </section>
+                <!-- Snelle Power Knoppen -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="global-start-btn" class="inline-flex items-center gap-1.5 bg-discord-green hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition-all active:scale-95">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Start</span>
+                    </button>
+                    <button id="global-restart-btn" class="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition-all active:scale-95">
+                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Restart</span>
+                    </button>
+                    <button id="global-stop-btn" class="inline-flex items-center gap-1.5 bg-discord-red hover:bg-red-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition-all active:scale-95">
+                        <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Stop</span>
+                    </button>
+                </div>
+            </header>
 
-          <section class="section panel" id="section-console">
-            <div class="section-head">
-              <div><h2>Live console</h2><p>Servermeldingen en botlogs.</p></div>
-              <button class="btn secondary" id="refreshLogs">Vernieuwen</button>
-            </div>
-            <div class="console" id="consoleOutput">FREDDO HOSTING console gestart...
-Wacht op backendverbinding.</div>
-          </section>
+            <!-- Tab Content Wrapper -->
+            <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
 
-          <section class="section panel" id="section-settings">
-            <h2>Instellingen</h2>
-            <p>Account en hostingverbinding.</p>
-            <div class="notice">
-              Je Discord-account wordt via de beveiligde backend gecontroleerd.
-              Zet je Discord Client Secret en bot-token nooit in dit HTML-bestand.
-            </div>
-            <div class="field">
-              <label>Backend API-adres</label>
-              <input id="apiDisplay" readonly>
-            </div>
-            <button class="btn secondary" id="reloadData">Gegevens vernieuwen</button>
-          </section>
+                <!-- TAB 1: OVERZICHT & BOTS -->
+                <section id="tab-overview" class="tab-panel space-y-6">
+                    <!-- Actieve Bot Resource Balken -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- CPU -->
+                        <div class="bg-discord-darker border border-discord-border rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-discord-muted">CPU Gebruik</span>
+                                <i data-lucide="activity" class="w-4 h-4 text-discord-blurple"></i>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-cpu" class="text-2xl font-bold text-white">0.0%</span>
+                                <span class="text-xs text-discord-muted">/ 100% (1 vCPU)</span>
+                            </div>
+                            <div class="w-full h-2 bg-discord-darkest rounded-full overflow-hidden">
+                                <div id="bar-cpu" class="h-full bg-discord-blurple rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- RAM -->
+                        <div class="bg-discord-darker border border-discord-border rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-discord-muted">Geheugen (RAM)</span>
+                                <i data-lucide="memory-stick" class="w-4 h-4 text-emerald-400"></i>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-ram" class="text-2xl font-bold text-white">0 MB</span>
+                                <span class="text-xs text-discord-muted">/ 512 MB Gratis</span>
+                            </div>
+                            <div class="w-full h-2 bg-discord-darkest rounded-full overflow-hidden">
+                                <div id="bar-ram" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Disk -->
+                        <div class="bg-discord-darker border border-discord-border rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-discord-muted">Schijfruimte</span>
+                                <i data-lucide="hard-drive" class="w-4 h-4 text-amber-400"></i>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <span id="stat-disk" class="text-2xl font-bold text-white">42 MB</span>
+                                <span class="text-xs text-discord-muted">/ 2048 MB NVMe</span>
+                            </div>
+                            <div class="w-full h-2 bg-discord-darkest rounded-full overflow-hidden">
+                                <div id="bar-disk" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 4%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bots Lijst Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Jouw Gehoste Bots</h3>
+                            <p class="text-xs text-discord-muted">Beheer al je gratis Discord bots vanaf één plek.</p>
+                        </div>
+                        <button id="new-bot-btn" class="inline-flex items-center justify-center gap-2 bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Nieuwe Gratis Bot
+                        </button>
+                    </div>
+
+                    <!-- Bot Kaarten Grid -->
+                    <div id="bots-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Dynamisch gevuld via JS -->
+                    </div>
+                </section>
+
+                <!-- TAB 2: LIVE CONSOLE -->
+                <section id="tab-console" class="tab-panel hidden space-y-4">
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-11rem)] min-h-[450px]">
+                        <!-- Terminal Header -->
+                        <div class="px-4 py-3 bg-discord-dark border-b border-discord-border flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5 mr-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                </div>
+                                <span id="console-title" class="text-xs font-mono text-white">root@voidhost:~/bots/moderatie-bot</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="clear-console-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-discord-darker hover:bg-discord-darkest border border-discord-border text-xs text-discord-text transition-colors">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    Legen
+                                </button>
+                                <button id="download-console-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-discord-darker hover:bg-discord-darkest border border-discord-border text-xs text-discord-text transition-colors">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    Download Logs
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Terminal Output -->
+                        <div id="console-output" class="console-output flex-1 p-4 overflow-y-auto bg-[#0D0E10] text-zinc-200 space-y-1">
+                            <!-- Logs komen hier -->
+                        </div>
+
+                        <!-- Commando Invoer -->
+                        <form id="console-form" class="p-3 bg-discord-dark border-t border-discord-border flex items-center gap-2">
+                            <span class="text-emerald-400 font-mono text-sm font-bold pl-1">&gt;</span>
+                            <input id="console-input" type="text" placeholder="Typ een commando (bijv. help, ping, status, npm install)..." 
+                                   class="flex-1 bg-discord-darkest border border-discord-border rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-discord-blurple">
+                            <button type="submit" class="bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">
+                                Verstuur
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- TAB 3: BESTANDSBEHEERDER (FILE MANAGER) -->
+                <section id="tab-files" class="tab-panel hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Bestandsbeheerder</h3>
+                            <p class="text-xs text-discord-muted">Upload, maak, hernoem en bewerk bestanden. Alles wordt automatisch opgeslagen in <code class="text-white">localStorage</code>.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="new-file-btn" class="inline-flex items-center gap-1.5 bg-discord-dark hover:bg-discord-light border border-discord-border text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
+                                <i data-lucide="file-plus" class="w-4 h-4 text-discord-blurple"></i>
+                                Nieuw Bestand
+                            </button>
+                            <label class="inline-flex items-center gap-1.5 bg-discord-blurple hover:bg-discord-blurpleHover text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                Upload Bestand(en)
+                                <input id="file-upload-input" type="file" multiple class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop Upload Zone -->
+                    <div id="dropzone" class="border-2 border-dashed border-discord-border rounded-2xl p-5 text-center transition-all bg-discord-darker/50 cursor-pointer hover:border-discord-blurple/60">
+                        <i data-lucide="cloud-upload" class="w-7 h-7 text-discord-blurple mx-auto mb-1.5"></i>
+                        <p class="text-sm font-medium text-white">Sleep bestanden hierheen om te uploaden</p>
+                        <p class="text-xs text-discord-muted">Ondersteunt .js, .json, .env, .py, .txt en meer</p>
+                    </div>
+
+                    <!-- Split View: Bestandenlijst & Code Editor -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[420px]">
+                        <!-- Bestandenlijst -->
+                        <div class="lg:col-span-4 bg-discord-darker border border-discord-border rounded-2xl overflow-hidden flex flex-col">
+                            <div class="px-4 py-3 border-b border-discord-border bg-discord-dark flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-discord-muted">Project Bestanden</span>
+                                <span id="file-count" class="text-xs text-discord-muted">0 bestanden</span>
+                            </div>
+                            <div id="files-list" class="flex-1 divide-y divide-discord-border/50 overflow-y-auto max-h-[400px]">
+                                <!-- Dynamisch gevuld -->
+                            </div>
+                        </div>
+
+                        <!-- Ingebouwde Code Editor -->
+                        <div class="lg:col-span-8 bg-discord-darker border border-discord-border rounded-2xl overflow-hidden flex flex-col">
+                            <div class="px-4 py-3 border-b border-discord-border bg-discord-dark flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i data-lucide="file-code" class="w-4 h-4 text-discord-blurple shrink-0"></i>
+                                    <span id="editor-filename" class="text-sm font-mono font-semibold text-white truncate">Selecteer een bestand...</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="rename-file-btn" class="px-2.5 py-1.5 rounded-lg bg-discord-darker hover:bg-discord-darkest border border-discord-border text-xs text-discord-text transition-colors hidden">
+                                        Hernoemen
+                                    </button>
+                                    <button id="save-file-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-discord-green hover:bg-emerald-600 text-xs font-semibold text-white transition-colors hidden">
+                                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                        Opslaan
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="code-editor" spellcheck="false" placeholder="Selecteer links een bestand om de code te bekijken en te bewerken..."
+                                      class="flex-1 w-full p-4 bg-[#0D0E10] text-zinc-100 font-mono text-sm leading-relaxed focus:outline-none resize-none min-h-[340px]"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: ECHTE BACKEND CODE -->
+                <section id="tab-backend" class="tab-panel hidden space-y-5">
+                    <div class="bg-discord-blurple/10 border border-discord-blurple/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-discord-blurple flex items-center justify-center shrink-0">
+                            <i data-lucide="server" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-bold text-white">Echte Node.js Backend voor VPS / Pterodactyl</h3>
+                            <p class="text-xs sm:text-sm text-discord-text">
+                                Een browser kan geen echte Node.js processen voor Discord bots draaien. Gebruik de kant-en-klare code hieronder om jouw eigen echte backend met <strong>Express + Discord OAuth2 + Multer uploads + child_process</strong> direct te starten.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- server.js -->
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl overflow-hidden">
+                        <div class="px-4 py-3 bg-discord-dark border-b border-discord-border flex items-center justify-between">
+                            <span class="font-mono text-sm font-semibold text-white">server.js</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="copyBackendCode('backend-server-js')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-discord-darker hover:bg-discord-darkest border border-discord-border text-xs text-white transition-colors">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer
+                                </button>
+                                <button onclick="downloadTextFile('server.js', document.getElementById('backend-server-js').textContent)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-discord-blurple hover:bg-discord-blurpleHover text-xs font-semibold text-white transition-colors">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="backend-server-js" class="p-4 bg-[#0D0E10] text-zinc-200 font-mono text-xs overflow-x-auto max-h-96 leading-relaxed"></pre>
+                    </div>
+
+                    <!-- package.json -->
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl overflow-hidden">
+                        <div class="px-4 py-3 bg-discord-dark border-b border-discord-border flex items-center justify-between">
+                            <span class="font-mono text-sm font-semibold text-white">package.json</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="copyBackendCode('backend-package-json')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-discord-darker hover:bg-discord-darkest border border-discord-border text-xs text-white transition-colors">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieer
+                                </button>
+                                <button onclick="downloadTextFile('package.json', document.getElementById('backend-package-json').textContent)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-discord-blurple hover:bg-discord-blurpleHover text-xs font-semibold text-white transition-colors">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="backend-package-json" class="p-4 bg-[#0D0E10] text-zinc-200 font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+                    </div>
+                </section>
+
+                <!-- TAB 5: INSTELLINGEN & OAUTH2 -->
+                <section id="tab-settings" class="tab-panel hidden space-y-5 max-w-3xl">
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-discord-blurple"></i>
+                            <h3 class="text-lg font-bold text-white">Discord OAuth2 Configuratie</h3>
+                        </div>
+                        <p class="text-sm text-discord-muted leading-relaxed">
+                            Om gebruikers na het inloggen bij Discord daadwerkelijk terug te sturen naar jouw hosting dashboard (en dus niet naar een Discord invite link), moet je in het <strong>Discord Developer Portal</strong> de <code class="text-white">redirect_uri</code> instellen op jouw eigen callback URL.
+                        </p>
+
+                        <div class="space-y-3 pt-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-discord-muted mb-1">Huidige ingestelde OAuth2 URL (uit jouw prompt)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" readonly value="https://discord.com/oauth2/authorize?client_id=1580903754201436172&response_type=code&redirect_uri=https%3A%2F%2Fdiscord.gg%2F7td99NMk7V&scope=identify+guilds+guilds.join"
+                                           class="flex-1 bg-discord-darkest border border-discord-border rounded-lg px-3 py-2 text-xs font-mono text-discord-text">
+                                </div>
+                            </div>
+                            <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 text-xs text-amber-200 space-y-1">
+                                <div class="font-bold">Aanbevolen aanpassing in Discord Developer Portal:</div>
+                                <p>1. Ga naar <span class="underline">discord.com/developers/applications</span> → Jouw App → OAuth2.</p>
+                                <p>2. Voeg bij <strong>Redirects</strong> jouw echte URL toe, bijvoorbeeld: <code class="bg-black/40 px-1.5 py-0.5 rounded">http://localhost:3000/auth/discord/callback</code> of <code class="bg-black/40 px-1.5 py-0.5 rounded">https://jouwdomein.nl/auth/discord/callback</code>.</p>
+                                <p>3. Gebruik diezelfde URL als <code class="bg-black/40 px-1.5 py-0.5 rounded">REDIRECT_URI</code> in het <code class="bg-black/40 px-1.5 py-0.5 rounded">.env</code> bestand van de meegeleverde backend.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-discord-darker border border-discord-border rounded-2xl p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-white">Gegevensbeheer</h3>
+                        <p class="text-sm text-discord-muted">Alle gemaakte bots, bestanden en instellingen worden lokaal in je browser opgeslagen.</p>
+                        <button id="reset-storage-btn" class="inline-flex items-center gap-2 bg-discord-red/20 hover:bg-discord-red/30 border border-discord-red/40 text-red-300 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+                            <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+                            Reset Alle Demo Gegevens
+                        </button>
+                    </div>
+                </section>
+
+            </main>
         </div>
-      </div>
-    </section>
+    </div>
 
-    <section id="loginNotice" class="panel" style="margin-top:22px">
-      <h2>Welkom bij FREDDO HOSTING</h2>
-      <p>Log in met Discord om je hostingdashboard te openen.</p>
-      <button class="btn" id="loginBtn2">Discord login</button>
-    </section>
-  </main>
+    <!-- Modal: Nieuwe Bot Aanmaken -->
+    <div id="new-bot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-discord-darker border border-discord-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Nieuwe Gratis Bot Aanmaken</h3>
+                <button id="close-modal-btn" class="text-discord-muted hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-discord-muted mb-1">Bot Naam</label>
+                    <input id="modal-bot-name" type="text" placeholder="bijv. Muziek Bot NL" class="w-full bg-discord-darkest border border-discord-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-discord-blurple">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-discord-muted mb-1">Runtime Omgeving</label>
+                    <select id="modal-bot-runtime" class="w-full bg-discord-darkest border border-discord-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-discord-blurple">
+                        <option value="Node.js 20 (discord.js v14)">Node.js 20 (discord.js v14)</option>
+                        <option value="Python 3.11 (discord.py)">Python 3.11 (discord.py)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="cancel-modal-btn" class="px-4 py-2 rounded-xl bg-discord-dark text-discord-text text-sm font-medium hover:bg-discord-light">Annuleren</button>
+                <button id="confirm-new-bot-btn" class="px-4 py-2 rounded-xl bg-discord-blurple hover:bg-discord-blurpleHover text-white text-sm font-semibold">Aanmaken</button>
+            </div>
+        </div>
+    </div>
 
-  <footer>© 2026 FREDDO HOSTING — Bot hosting dashboard</footer>
+    <script>
+        // ==========================================
+        // STATE & STANDAARD DATA
+        // ==========================================
+        const STORAGE_KEY = 'voidhost_nl_state_v1';
 
-  <script>
-    // Vervang dit door het publieke HTTPS-adres van je Windows-backend.
-    // Bijvoorbeeld: https://hosting.jouwdomein.nl
-    const API_BASE = "https://VUL-HIER-JOUW-BACKEND-DOMEIN-IN";
+        const DEFAULT_SERVER_JS = `// VoidHost - Echte Node.js Backend (server.js)
+// Installeer dependencies: npm install
+// Start met: node server.js
 
-    const $ = (id) => document.getElementById(id);
-    let bots = [];
-    let selectedBotId = null;
+const express = require('express');
+const session = require('express-session');
+const multer = require('multer');
+const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
+require('dotenv').config();
 
-    function apiReady() {
-      return API_BASE.startsWith("https://") &&
-        !API_BASE.includes("VUL-HIER");
-    }
+const app = express();
+app.use(express.json());
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'voidhost-super-geheim',
+  resave: false,
+  saveUninitialized: false
+}));
 
-    async function api(path, options = {}) {
-      if (!apiReady()) {
-        throw new Error("Backendadres ontbreekt. Vul API_BASE in het HTML-bestand in.");
-      }
-      const response = await fetch(API_BASE + path, {
-        credentials: "include",
-        ...options,
-        headers: {
-          ...(options.body instanceof FormData ? {} : {"Content-Type":"application/json"}),
-          ...(options.headers || {})
+const BOTS_DIR = path.join(__dirname, 'bots');
+if (!fs.existsSync(BOTS_DIR)) fs.mkdirSync(BOTS_DIR, { recursive: true });
+
+// Actieve bot processen bijhouden in geheugen
+const runningBots = new Map();
+const botLogs = new Map();
+
+// Multer configuratie voor bestandsuploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(BOTS_DIR, req.params.botId);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => cb(null, file.originalname)
+});
+const upload = multer({ storage });
+
+// 1. Discord OAuth2 Inloggen
+app.get('/auth/discord', (req, res) => {
+  const clientId = process.env.DISCORD_CLIENT_ID || '1580903754201436172';
+  const redirectUri = encodeURIComponent(process.env.REDIRECT_URI || 'http://localhost:3000/auth/discord/callback');
+  res.redirect(\`https://discord.com/oauth2/authorize?client_id=\${clientId}&response_type=code&redirect_uri=\${redirectUri}&scope=identify+guilds+guilds.join\`);
+});
+
+app.get('/auth/discord/callback', async (req, res) => {
+  const { code } = req.query;
+  if (!code) return res.status(400).send('Geen OAuth2 code ontvangen.');
+  try {
+    const tokenRes = await axios.post('https://discord.com/api/oauth2/token', new URLSearchParams({
+      client_id: process.env.DISCORD_CLIENT_ID,
+      client_secret: process.env.DISCORD_CLIENT_SECRET,
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: process.env.REDIRECT_URI
+    }), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+
+    const userRes = await axios.get('https://discord.com/api/users/@me', {
+      headers: { Authorization: \`Bearer \${tokenRes.data.access_token}\` }
+    });
+    req.session.user = userRes.data;
+    res.redirect('/');
+  } catch (err) {
+    res.status(500).json({ error: 'OAuth2 fout', details: err.message });
+  }
+});
+
+// 2. Bestanden Uploaden & Beheren
+app.post('/api/bots/:botId/upload', upload.array('files'), (req, res) => {
+  res.json({ success: true, uploaded: req.files.map(f => f.originalname) });
+});
+
+app.get('/api/bots/:botId/files', (req, res) => {
+  const dir = path.join(BOTS_DIR, req.params.botId);
+  if (!fs.existsSync(dir)) return res.json([]);
+  res.json(fs.readdirSync(dir));
+});
+
+// 3. Start / Stop / Restart Bot
+function appendLog(botId, msg) {
+  if (!botLogs.has(botId)) botLogs.set(botId, []);
+  const logs = botLogs.get(botId);
+  logs.push(\`[\${new Date().toLocaleTimeString('nl-NL')}] \${msg}\`);
+  if (logs.length > 300) logs.shift();
+}
+
+app.post('/api/bots/:botId/start', (req, res) => {
+  const { botId } = req.params;
+  if (runningBots.has(botId)) return res.status(400).json({ error: 'Bot draait al.' });
+  const dir = path.join(BOTS_DIR, botId);
+  const child = spawn('node', ['index.js'], { cwd: dir });
+  runningBots.set(botId, child);
+  appendLog(botId, '[INFO] Bot proces gestart...');
+
+  child.stdout.on('data', d => appendLog(botId, d.toString().trim()));
+  child.stderr.on('data', d => appendLog(botId, '[ERR] ' + d.toString().trim()));
+  child.on('close', code => {
+    appendLog(botId, \`[STOP] Proces afgesloten met code \${code}\`);
+    runningBots.delete(botId);
+  });
+  res.json({ status: 'online' });
+});
+
+app.post('/api/bots/:botId/stop', (req, res) => {
+  const child = runningBots.get(req.params.botId);
+  if (!child) return res.json({ status: 'offline' });
+  child.kill('SIGTERM');
+  runningBots.delete(req.params.botId);
+  res.json({ status: 'offline' });
+});
+
+app.get('/api/bots/:botId/logs', (req, res) => {
+  res.json(botLogs.get(req.params.botId) || []);
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(\`VoidHost backend actief op http://localhost:\${PORT}\`));`;
+
+        const DEFAULT_PACKAGE_JSON = `{
+  "name": "voidhost-discord-backend",
+  "version": "1.0.0",
+  "description": "Echte Node.js backend voor gratis Discord bot hosting",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}`;
+
+        function getInitialState() {
+            return {
+                loggedIn: false,
+                user: { name: 'Demo Gebruiker', avatar: 'DG' },
+                activeBotId: 'bot-1',
+                bots: [
+                    {
+                        id: 'bot-1',
+                        name: 'Moderatie Bot NL',
+                        runtime: 'Node.js 20 (discord.js v14)',
+                        status: 'offline', // offline, starting, online, restarting
+                        cpu: 0,
+                        ram: 0,
+                        disk: 42,
+                        uptime: '0m',
+                        logs: [
+                            '[INFO] VoidHost Container gereedgemaakt (EU-West-1).',
+                            '[INFO] Druk op "Start" om je Discord bot te starten.'
+                        ],
+                        files: {
+                            'index.js': `const { Client, GatewayIntentBits } = require('discord.js');\nrequire('dotenv').config();\n\nconst client = new Client({\n  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]\n});\n\nclient.once('ready', () => {\n  console.log(\`[READY] Ingelogd als \${client.user.tag}!\`);\n});\n\nclient.on('interactionCreate', async interaction => {\n  if (!interaction.isChatInputCommand()) return;\n  if (interaction.commandName === 'ping') {\n    await interaction.reply('Pong! Latency: ' + client.ws.ping + 'ms');\n  }\n});\n\nclient.login(process.env.DISCORD_TOKEN);`,
+                            'package.json': `{\n  "name": "moderatie-bot-nl",\n  "version": "1.0.0",\n  "main": "index.js",\n  "scripts": {\n    "start": "node index.js"\n  },\n  "dependencies": {\n    "discord.js": "^14.15.3",\n    "dotenv": "^16.4.5"\n  }\n}`,
+                            '.env': `DISCORD_TOKEN=plak_hier_je_bot_token\nGUILD_ID=123456789012345678`,
+                            'config.json': `{\n  "prefix": "!",\n  "taal": "nl",\n  "embedKleur": "#5865F2"\n}`
+                        }
+                    },
+                    {
+                        id: 'bot-2',
+                        name: 'Ticket & Support Bot',
+                        runtime: 'Node.js 20 (discord.js v14)',
+                        status: 'offline',
+                        cpu: 0,
+                        ram: 0,
+                        disk: 28,
+                        uptime: '0m',
+                        logs: [
+                            '[INFO] VoidHost Container gereedgemaakt.',
+                            '[INFO] Klaar om te starten.'
+                        ],
+                        files: {
+                            'index.js': `console.log('[READY] Ticket & Support Bot is gestart!');`,
+                            'package.json': `{\n  "name": "ticket-bot",\n  "main": "index.js"\n}`
+                        }
+                    }
+                ]
+            };
         }
-      });
-      if (response.status === 401) {
-        showLoggedOut();
-        throw new Error("Je sessie is verlopen. Log opnieuw in.");
-      }
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || data.message || "API-fout: " + response.status);
-      return data;
-    }
 
-    function log(message) {
-      const output = $("consoleOutput");
-      output.textContent += "\n[" + new Date().toLocaleTimeString("nl-NL") + "] " + message;
-      output.scrollTop = output.scrollHeight;
-    }
+        let state = loadState();
+        let activeFile = null;
+        let resourceInterval = null;
 
-    function showLoggedOut() {
-      $("dashboard").classList.add("hidden");
-      $("loginNotice").classList.remove("hidden");
-      $("loginBtn").classList.remove("hidden");
-      $("logoutBtn").classList.add("hidden");
-      $("userLabel").textContent = "Niet ingelogd";
-    }
-
-    function showLoggedIn(user) {
-      $("dashboard").classList.remove("hidden");
-      $("loginNotice").classList.add("hidden");
-      $("loginBtn").classList.add("hidden");
-      $("logoutBtn").classList.remove("hidden");
-      $("userLabel").textContent = user.username || user.global_name || "Ingelogd";
-    }
-
-    function login() {
-      if (!apiReady()) {
-        alert("Backendadres ontbreekt. Configureer eerst API_BASE.");
-        return;
-      }
-      window.location.href = API_BASE + "/auth/discord";
-    }
-
-    async function loadMe() {
-      const data = await api("/api/me");
-      if (data.user) showLoggedIn(data.user);
-      else showLoggedOut();
-    }
-
-    async function loadBots() {
-      const data = await api("/api/bots");
-      bots = Array.isArray(data.bots) ? data.bots : [];
-      renderBots();
-    }
-
-    function renderBots() {
-      $("totalBots").textContent = bots.length;
-      $("onlineBots").textContent = bots.filter(b => b.status === "online").length;
-      const list = $("botList");
-      list.innerHTML = "";
-
-      if (!bots.length) {
-        list.innerHTML = "<p>Je hebt nog geen bots. Upload je eerste bot.</p>";
-        return;
-      }
-
-      bots.forEach(bot => {
-        const card = document.createElement("article");
-        card.className = "bot-card";
-
-        const heading = document.createElement("h3");
-        heading.textContent = bot.name || "Discord bot";
-
-        const status = document.createElement("div");
-        status.className = "status";
-        const dot = document.createElement("span");
-        dot.className = "dot" + (bot.status === "online" ? " online" : "");
-        status.append(dot, document.createTextNode(bot.status || "offline"));
-
-        const runtime = document.createElement("p");
-        runtime.textContent = "Runtime: " + (bot.runtime || "onbekend");
-
-        const actions = document.createElement("div");
-        actions.className = "bot-actions";
-
-        [["Start","start","success"],["Stop","stop","danger"],["Herstart","restart","secondary"],["Logs","logs","secondary"]]
-          .forEach(([label, action, style]) => {
-            const button = document.createElement("button");
-            button.className = "btn " + style;
-            button.textContent = label;
-            button.addEventListener("click", () => botAction(bot.id, action));
-            actions.appendChild(button);
-          });
-
-        card.append(heading, status, runtime, actions);
-        list.appendChild(card);
-      });
-    }
-
-    async function botAction(id, action) {
-      selectedBotId = id;
-      try {
-        if (action === "logs") {
-          const data = await api("/api/bots/" + encodeURIComponent(id) + "/logs");
-          $("consoleOutput").textContent = data.logs || "Geen logs beschikbaar.";
-          switchSection("console");
-          return;
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return getInitialState();
         }
-        await api("/api/bots/" + encodeURIComponent(id) + "/" + action, {
-          method: "POST",
-          body: JSON.stringify({})
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function getActiveBot() {
+            return state.bots.find(b => b.id === state.activeBotId) || state.bots[0];
+        }
+
+        // ==========================================
+        // TOAST MELDINGEN
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
+                error: 'border-red-500/40 bg-red-950/90 text-red-200',
+                warning: 'border-amber-500/40 bg-amber-950/90 text-amber-200',
+                info: 'border-discord-blurple/40 bg-discord-darker text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto border ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300`;
+            el.innerHTML = `<span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // VIEW & TAB NAVIGATIE
+        // ==========================================
+        function renderAuthView() {
+            const loginView = document.getElementById('login-view');
+            const dashView = document.getElementById('dashboard-view');
+            if (state.loggedIn) {
+                loginView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                document.getElementById('user-name').textContent = state.user.name;
+                document.getElementById('user-avatar').textContent = state.user.avatar;
+                renderAll();
+            } else {
+                loginView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            const titles = {
+                overview: 'Overzicht & Bots',
+                console: 'Live Console',
+                files: 'Bestandsbeheerder',
+                backend: 'Echte Backend Code',
+                settings: 'Instellingen & OAuth2'
+            };
+            document.getElementById('page-title').textContent = titles[tabName] || 'Dashboard';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-white bg-discord-blurple/15 border border-discord-blurple/30';
+                } else {
+                    btn.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-discord-muted hover:bg-discord-dark hover:text-white border border-transparent';
+                }
+            });
+
+            // Sluit mobiel menu na klik
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar-nav').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // RENDER FUNCTIES
+        // ==========================================
+        function getStatusBadge(status) {
+            const map = {
+                online: { label: 'Online', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-400 animate-pulse' },
+                starting: { label: 'Starten...', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30', dot: 'bg-amber-400 animate-ping' },
+                restarting: { label: 'Herstarten...', cls: 'bg-blue-500/15 text-blue-400 border-blue-500/30', dot: 'bg-blue-400 animate-ping' },
+                offline: { label: 'Offline', cls: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30', dot: 'bg-zinc-500' }
+            };
+            const s = map[status] || map.offline;
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${s.cls}">
+                        <span class="w-2 h-2 rounded-full ${s.dot}"></span>${s.label}
+                    </span>`;
+        }
+
+        function renderAll() {
+            const bot = getActiveBot();
+            if (!bot) return;
+
+            // Selector
+            const selector = document.getElementById('bot-selector');
+            selector.innerHTML = state.bots.map(b => `<option value="${b.id}" ${b.id === bot.id ? 'selected' : ''}>${b.name}</option>`).join('');
+
+            // Header badge
+            document.getElementById('header-bot-status').outerHTML = `<div id="header-bot-status" class="hidden sm:block">${getStatusBadge(bot.status)}</div>`;
+
+            // Resources
+            document.getElementById('stat-cpu').textContent = `${bot.cpu.toFixed(1)}%`;
+            document.getElementById('bar-cpu').style.width = `${Math.min(100, bot.cpu)}%`;
+            document.getElementById('stat-ram').textContent = `${bot.ram} MB`;
+            document.getElementById('bar-ram').style.width = `${Math.min(100, (bot.ram / 512) * 100)}%`;
+            document.getElementById('stat-disk').textContent = `${bot.disk} MB`;
+            document.getElementById('bar-disk').style.width = `${Math.min(100, (bot.disk / 2048) * 100)}%`;
+
+            // Bots Grid
+            const grid = document.getElementById('bots-grid');
+            grid.innerHTML = state.bots.map(b => {
+                const isActive = b.id === bot.id;
+                return `
+                <div onclick="selectBot('${b.id}')" class="cursor-pointer bg-discord-darker border ${isActive ? 'border-discord-blurple ring-1 ring-discord-blurple/40' : 'border-discord-border hover:border-discord-blurple/50'} rounded-2xl p-5 transition-all space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-white truncate">${b.name}</h4>
+                            <p class="text-xs text-discord-muted truncate">${b.runtime}</p>
+                        </div>
+                        ${getStatusBadge(b.status)}
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center bg-discord-darkest rounded-xl p-2.5 text-xs">
+                        <div>
+                            <div class="text-discord-muted">CPU</div>
+                            <div class="font-semibold text-white">${b.cpu.toFixed(1)}%</div>
+                        </div>
+                        <div>
+                            <div class="text-discord-muted">RAM</div>
+                            <div class="font-semibold text-white">${b.ram} MB</div>
+                        </div>
+                        <div>
+                            <div class="text-discord-muted">Bestanden</div>
+                            <div class="font-semibold text-white">${Object.keys(b.files).length}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1" onclick="event.stopPropagation()">
+                        <button onclick="botPowerAction('${b.id}', 'start')" class="flex-1 py-1.5 rounded-lg bg-discord-green/15 hover:bg-discord-green text-emerald-400 hover:text-white text-xs font-semibold transition-colors">Start</button>
+                        <button onclick="botPowerAction('${b.id}', 'restart')" class="flex-1 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-600 text-amber-400 hover:text-white text-xs font-semibold transition-colors">Restart</button>
+                        <button onclick="botPowerAction('${b.id}', 'stop')" class="flex-1 py-1.5 rounded-lg bg-discord-red/15 hover:bg-discord-red text-red-400 hover:text-white text-xs font-semibold transition-colors">Stop</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Console
+            document.getElementById('console-title').textContent = `root@voidhost:~/bots/${bot.name.toLowerCase().replace(/\s+/g, '-')}`;
+            const out = document.getElementById('console-output');
+            out.innerHTML = bot.logs.map(line => {
+                let cls = 'text-zinc-300';
+                if (line.includes('[READY]')) cls = 'text-emerald-400 font-semibold';
+                else if (line.includes('[INFO]')) cls = 'text-sky-400';
+                else if (line.includes('[WARN]')) cls = 'text-amber-400';
+                else if (line.includes('[ERR]') || line.includes('[STOP]')) cls = 'text-red-400';
+                return `<div class="${cls} break-all">${escapeHtml(line)}</div>`;
+            }).join('');
+            out.scrollTop = out.scrollHeight;
+
+            // Bestanden
+            renderFilesList();
+
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function selectBot(botId) {
+            state.activeBotId = botId;
+            activeFile = null;
+            document.getElementById('code-editor').value = '';
+            document.getElementById('editor-filename').textContent = 'Selecteer een bestand...';
+            document.getElementById('save-file-btn').classList.add('hidden');
+            document.getElementById('rename-file-btn').classList.add('hidden');
+            saveState();
+            renderAll();
+        }
+
+        function addLog(bot, message) {
+            const time = new Date().toLocaleTimeString('nl-NL');
+            bot.logs.push(`[${time}] ${message}`);
+            if (bot.logs.length > 200) bot.logs.shift();
+            saveState();
+            if (bot.id === state.activeBotId) renderAll();
+        }
+
+        // ==========================================
+        // START / STOP / RESTART LOGICA
+        // ==========================================
+        function botPowerAction(botId, action) {
+            const bot = state.bots.find(b => b.id === botId);
+            if (!bot) return;
+
+            if (action === 'start') {
+                if (bot.status === 'online' || bot.status === 'starting') return showToast('Bot draait al of is aan het starten.', 'warning');
+                bot.status = 'starting';
+                addLog(bot, `[INFO] Container starten voor ${bot.name}...`);
+                addLog(bot, `[INFO] Connecting to Discord Gateway...`);
+                renderAll();
+                setTimeout(() => {
+                    bot.status = 'online';
+                    bot.cpu = 4.2 + Math.random() * 5;
+                    bot.ram = 92 + Math.floor(Math.random() * 45);
+                    addLog(bot, `[READY] Logged in as ${bot.name.replace(/\s+/g, '')}#1234`);
+                    addLog(bot, `[INFO] Slash-commando's succesvol geregistreerd.`);
+                    showToast(`${bot.name} is nu Online!`, 'success');
+                    saveState();
+                    renderAll();
+                }, 1400);
+            } else if (action === 'stop') {
+                if (bot.status === 'offline') return showToast('Bot is al offline.', 'info');
+                bot.status = 'offline';
+                bot.cpu = 0;
+                bot.ram = 0;
+                addLog(bot, `[STOP] SIGTERM ontvangen. Bot wordt afgesloten...`);
+                showToast(`${bot.name} is gestopt.`, 'info');
+                saveState();
+                renderAll();
+            } else if (action === 'restart') {
+                bot.status = 'restarting';
+                addLog(bot, `[WARN] Herstart aangevraagd...`);
+                renderAll();
+                setTimeout(() => {
+                    bot.status = 'online';
+                    bot.cpu = 6.5 + Math.random() * 4;
+                    bot.ram = 104 + Math.floor(Math.random() * 40);
+                    addLog(bot, `[READY] ${bot.name} is succesvol herstart en online!`);
+                    showToast(`${bot.name} is herstart.`, 'success');
+                    saveState();
+                    renderAll();
+                }, 1500);
+            }
+        }
+
+        // Live simulatie van CPU/RAM voor online bots
+        function startResourceLoop() {
+            if (resourceInterval) clearInterval(resourceInterval);
+            resourceInterval = setInterval(() => {
+                let changed = false;
+                state.bots.forEach(bot => {
+                    if (bot.status === 'online') {
+                        bot.cpu = Math.max(1.2, Math.min(35, bot.cpu + (Math.random() * 2.4 - 1.2)));
+                        bot.ram = Math.max(85, Math.min(240, bot.ram + Math.floor(Math.random() * 7 - 3)));
+                        changed = true;
+                    }
+                });
+                if (changed && state.loggedIn) {
+                    const active = getActiveBot();
+                    if (active && active.status === 'online') {
+                        document.getElementById('stat-cpu').textContent = `${active.cpu.toFixed(1)}%`;
+                        document.getElementById('bar-cpu').style.width = `${Math.min(100, active.cpu)}%`;
+                        document.getElementById('stat-ram').textContent = `${active.ram} MB`;
+                        document.getElementById('bar-ram').style.width = `${Math.min(100, (active.ram / 512) * 100)}%`;
+                    }
+                }
+            }, 2500);
+        }
+
+        // ==========================================
+        // BESTANDSBEHEERDER (FILE MANAGER)
+        // ==========================================
+        function renderFilesList() {
+            const bot = getActiveBot();
+            const names = Object.keys(bot.files).sort();
+            document.getElementById('file-count').textContent = `${names.length} bestanden`;
+            const list = document.getElementById('files-list');
+            if (names.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-xs text-discord-muted">Geen bestanden gevonden. Upload of maak een nieuw bestand aan.</div>`;
+                return;
+            }
+            list.innerHTML = names.map(name => `
+                <div onclick="openFile('${escapeHtml(name)}')" class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-discord-dark/70 transition-colors ${activeFile === name ? 'bg-discord-blurple/15 border-l-2 border-discord-blurple' : ''}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <i data-lucide="file-text" class="w-4 h-4 text-discord-blurple shrink-0"></i>
+                        <span class="text-sm font-mono text-white truncate">${escapeHtml(name)}</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteFile('${escapeHtml(name)}')" title="Verwijderen" class="p-1.5 rounded-lg text-discord-muted hover:text-red-400 hover:bg-discord-darkest transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openFile(name) {
+            const bot = getActiveBot();
+            if (!(name in bot.files)) return;
+            activeFile = name;
+            document.getElementById('editor-filename').textContent = name;
+            document.getElementById('code-editor').value = bot.files[name];
+            document.getElementById('save-file-btn').classList.remove('hidden');
+            document.getElementById('rename-file-btn').classList.remove('hidden');
+            renderFilesList();
+        }
+
+        function deleteFile(name) {
+            const bot = getActiveBot();
+            delete bot.files[name];
+            if (activeFile === name) {
+                activeFile = null;
+                document.getElementById('editor-filename').textContent = 'Selecteer een bestand...';
+                document.getElementById('code-editor').value = '';
+                document.getElementById('save-file-btn').classList.add('hidden');
+                document.getElementById('rename-file-btn').classList.add('hidden');
+            }
+            saveState();
+            renderFilesList();
+            showToast(`Bestand "${name}" verwijderd.`, 'info');
+        }
+
+        function handleUploadedFiles(fileList) {
+            const bot = getActiveBot();
+            Array.from(fileList).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    bot.files[file.name] = e.target.result || '';
+                    saveState();
+                    renderFilesList();
+                    openFile(file.name);
+                    showToast(`Geüpload: ${file.name}`, 'success');
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // ==========================================
+        // BACKEND CODE HELPERS
+        // ==========================================
+        function copyBackendCode(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Code gekopieerd naar klembord!', 'success');
+        }
+
+        function downloadTextFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`${filename} gedownload.`, 'success');
+        }
+
+        // ==========================================
+        // EVENT LISTENERS & INITIALISATIE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Backend code vullen
+            document.getElementById('backend-server-js').textContent = DEFAULT_SERVER_JS;
+            document.getElementById('backend-package-json').textContent = DEFAULT_PACKAGE_JSON;
+
+            // Automatische detectie van ?code= parameter na Discord OAuth2
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('code')) {
+                state.loggedIn = true;
+                state.user = { name: 'Discord OAuth2 Gebruiker', avatar: 'DO' };
+                saveState();
+                showToast('Succesvol ingelogd via Discord OAuth2!', 'success');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            renderAuthView();
+            startResourceLoop();
+
+            // Demo login
+            document.getElementById('demo-login-btn').addEventListener('click', () => {
+                state.loggedIn = true;
+                state.user = { name: 'Demo Gebruiker', avatar: 'DG' };
+                saveState();
+                showToast('Welkom bij VoidHost! Je bent nu ingelogd.', 'success');
+                renderAuthView();
+            });
+
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                state.loggedIn = false;
+                saveState();
+                renderAuthView();
+            });
+
+            // Mobiel menu
+            document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+                document.getElementById('sidebar-nav').classList.toggle('hidden');
+            });
+
+            // Navigatie knoppen
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Bot selector
+            document.getElementById('bot-selector').addEventListener('change', (e) => selectBot(e.target.value));
+
+            // Header power knoppen
+            document.getElementById('global-start-btn').addEventListener('click', () => botPowerAction(state.activeBotId, 'start'));
+            document.getElementById('global-restart-btn').addEventListener('click', () => botPowerAction(state.activeBotId, 'restart'));
+            document.getElementById('global-stop-btn').addEventListener('click', () => botPowerAction(state.activeBotId, 'stop'));
+
+            // Console commando's
+            document.getElementById('console-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('console-input');
+                const cmd = input.value.trim();
+                if (!cmd) return;
+                const bot = getActiveBot();
+                addLog(bot, `> ${cmd}`);
+                if (cmd === 'ping') addLog(bot, `[READY] Pong! WebSocket latency: ${Math.floor(22 + Math.random() * 18)}ms`);
+                else if (cmd === 'status') addLog(bot, `[INFO] Status: ${bot.status} | CPU: ${bot.cpu.toFixed(1)}% | RAM: ${bot.ram} MB`);
+                else if (cmd === 'help') addLog(bot, `[INFO] Beschikbare commando's: ping, status, help, npm install`);
+                else if (cmd.startsWith('npm')) addLog(bot, `[INFO] Pakketten bijgewerkt in 1.2s (0 vulnerabilities).`);
+                else addLog(bot, `[INFO] Commando verzonden naar proces.`);
+                input.value = '';
+            });
+
+            document.getElementById('clear-console-btn').addEventListener('click', () => {
+                const bot = getActiveBot();
+                bot.logs = ['[INFO] Console geleegd.'];
+                saveState();
+                renderAll();
+            });
+
+            document.getElementById('download-console-btn').addEventListener('click', () => {
+                const bot = getActiveBot();
+                downloadTextFile(`${bot.name.toLowerCase().replace(/\s+/g, '-')}-logs.txt`, bot.logs.join('\n'));
+            });
+
+            // File upload & drag/drop
+            document.getElementById('file-upload-input').addEventListener('change', (e) => handleUploadedFiles(e.target.files));
+            const dropzone = document.getElementById('dropzone');
+            dropzone.addEventListener('click', () => document.getElementById('file-upload-input').click());
+            ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dropzone-active'); }));
+            ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dropzone-active'); }));
+            dropzone.addEventListener('drop', (e) => handleUploadedFiles(e.dataTransfer.files));
+
+            // Nieuw bestand
+            document.getElementById('new-file-btn').addEventListener('click', () => {
+                const name = prompt('Geef een bestandsnaam op (bijv. commands.js of .env):');
+                if (!name || !name.trim()) return;
+                const clean = name.trim();
+                const bot = getActiveBot();
+                bot.files[clean] = '';
+                saveState();
+                openFile(clean);
+                showToast(`Bestand "${clean}" aangemaakt.`, 'success');
+            });
+
+            // Opslaan & hernoemen
+            document.getElementById('save-file-btn').addEventListener('click', () => {
+                if (!activeFile) return;
+                const bot = getActiveBot();
+                bot.files[activeFile] = document.getElementById('code-editor').value;
+                saveState();
+                showToast(`Wijzigingen in "${activeFile}" opgeslagen!`, 'success');
+            });
+
+            document.getElementById('rename-file-btn').addEventListener('click', () => {
+                if (!activeFile) return;
+                const newName = prompt('Nieuwe bestandsnaam:', activeFile);
+                if (!newName || !newName.trim() || newName === activeFile) return;
+                const bot = getActiveBot();
+                bot.files[newName.trim()] = bot.files[activeFile];
+                delete bot.files[activeFile];
+                saveState();
+                openFile(newName.trim());
+                showToast(`Bestand hernoemd naar "${newName.trim()}".`, 'success');
+            });
+
+            // Nieuwe Bot Modal
+            const modal = document.getElementById('new-bot-modal');
+            const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+            document.getElementById('new-bot-btn').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('confirm-new-bot-btn').addEventListener('click', () => {
+                const name = document.getElementById('modal-bot-name').value.trim() || `Nieuwe Bot ${state.bots.length + 1}`;
+                const runtime = document.getElementById('modal-bot-runtime').value;
+                const id = 'bot-' + Date.now();
+                state.bots.push({
+                    id, name, runtime, status: 'offline', cpu: 0, ram: 0, disk: 15, uptime: '0m',
+                    logs: [`[INFO] Nieuwe container aangemaakt voor ${name}.`],
+                    files: { 'index.js': `// Startpunt voor ${name}\nconsole.log('${name} is gestart!');`, '.env': 'DISCORD_TOKEN=' }
+                });
+                state.activeBotId = id;
+                saveState();
+                renderAll();
+                closeModal();
+                document.getElementById('modal-bot-name').value = '';
+                showToast(`Bot "${name}" succesvol aangemaakt!`, 'success');
+            });
+
+            // Reset demo data
+            document.getElementById('reset-storage-btn').addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state = getInitialState();
+                state.loggedIn = true;
+                activeFile = null;
+                saveState();
+                renderAll();
+                showToast('Alle demo gegevens zijn gereset.', 'info');
+            });
         });
-        log("Botactie uitgevoerd: " + action);
-        await loadBots();
-      } catch (error) {
-        log("Fout: " + error.message);
-        alert(error.message);
-      }
-    }
-
-    async function uploadBot(event) {
-      event.preventDefault();
-      const file = $("botFile").files[0];
-      if (!file) return;
-
-      const form = new FormData();
-      form.append("name", $("botName").value);
-      form.append("runtime", $("runtime").value);
-      form.append("file", file);
-
-      $("uploadMessage").textContent = "Uploaden...";
-      try {
-        await api("/api/bots/upload", { method: "POST", body: form });
-        $("uploadMessage").textContent = "Bot succesvol geüpload.";
-        $("uploadForm").reset();
-        await loadBots();
-        switchSection("bots");
-      } catch (error) {
-        $("uploadMessage").textContent = "Upload mislukt: " + error.message;
-      }
-    }
-
-    function switchSection(name) {
-      document.querySelectorAll(".nav").forEach(button => {
-        button.classList.toggle("active", button.dataset.section === name);
-      });
-      document.querySelectorAll(".section").forEach(section => {
-        section.classList.toggle("active", section.id === "section-" + name);
-      });
-    }
-
-    async function refreshAll() {
-      try {
-        await loadMe();
-        await loadBots();
-        log("Dashboard bijgewerkt.");
-      } catch (error) {
-        log(error.message);
-      }
-    }
-
-    $("loginBtn").addEventListener("click", login);
-    $("loginBtn2").addEventListener("click", login);
-    $("heroLogin").addEventListener("click", login);
-    $("logoutBtn").addEventListener("click", async () => {
-      try { await api("/auth/logout", {method:"POST", body:JSON.stringify({})}); }
-      catch (error) { log(error.message); }
-      showLoggedOut();
-    });
-    $("uploadForm").addEventListener("submit", uploadBot);
-    $("refreshLogs").addEventListener("click", () => {
-      if (selectedBotId) botAction(selectedBotId, "logs");
-      else log("Selecteer eerst een bot.");
-    });
-    $("reloadData").addEventListener("click", refreshAll);
-    document.querySelectorAll(".nav").forEach(button => {
-      button.addEventListener("click", () => switchSection(button.dataset.section));
-    });
-    document.querySelectorAll("[data-goto]").forEach(button => {
-      button.addEventListener("click", () => switchSection(button.dataset.goto));
-    });
-
-    $("apiDisplay").value = API_BASE;
-    refreshAll();
-  </script>
+    </script>
 </body>
 </html>
