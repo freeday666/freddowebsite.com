@@ -4,140 +4,635 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FREDDO HOSTING</title>
+  <meta name="theme-color" content="#090b18">
+  <title>FREDDO HOSTING | Bot Control Panel</title>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #090b18;
+      --panel: #12162b;
+      --purple: #9277ff;
+      --cyan: #70e4df;
+      --text: #f5f5ff;
+      --muted: #9da5c2;
+    }
+
     body {
-      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
       font-family: Arial, sans-serif;
-      color: #f5f5ff;
-      background: radial-gradient(circle at 50% 0%, #20245c, #090a16 55%, #05060c);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: #6848ed;
+      filter: blur(160px);
+      opacity: .18;
+      top: -250px;
+      left: 20%;
+      z-index: -1;
+    }
+
     header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 25px 8%; border-bottom: 1px solid #ffffff15;
+      height: 75px;
+      padding: 0 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #ffffff15;
+      background: #090b18cc;
     }
-    .logo { font-size: 23px; font-weight: 900; letter-spacing: 2px; }
-    .logo span { color: #8b75ff; }
-    .status { color: #9cffa9; font-size: 13px; }
-    main { max-width: 1050px; margin: auto; padding: 100px 25px; text-align: center; }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .logo span { color: var(--purple); }
+
+    .status {
+      color: var(--cyan);
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 1150px;
+      margin: auto;
+      padding: 90px 25px;
+    }
+
+    .hero {
+      max-width: 750px;
+    }
+
     .tag {
-      display: inline-block; padding: 9px 16px; border: 1px solid #7060ff66;
-      border-radius: 30px; color: #bcb2ff; background: #7060ff16;
-      font-size: 12px; letter-spacing: 1px;
+      display: inline-block;
+      padding: 9px 15px;
+      border: 1px solid #9277ff66;
+      border-radius: 30px;
+      color: #bcaeff;
+      font-size: 11px;
+      letter-spacing: 2px;
+      background: #9277ff12;
     }
-    h1 { font-size: clamp(42px, 8vw, 76px); margin: 25px 0 15px; }
-    h1 span { color: #9584ff; }
-    .intro { color: #aaaec5; line-height: 1.7; max-width: 650px; margin: auto; }
+
+    h1 {
+      font-size: clamp(45px, 8vw, 82px);
+      line-height: 1.05;
+      margin: 25px 0;
+      letter-spacing: -3px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #9277ff, #70e4df);
+      background-clip: text;
+      color: transparent;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 600px;
+    }
+
     button {
-      border: 0; cursor: pointer; border-radius: 10px; padding: 15px 25px;
-      color: white; font-size: 15px; font-weight: bold;
-      background: linear-gradient(110deg, #6554ed, #9877ff);
-      box-shadow: 0 8px 35px #765aff40;
+      border: 0;
+      padding: 14px 22px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .2s;
     }
+
     button:hover { transform: translateY(-2px); }
-    .login { margin-top: 30px; }
-    .cards {
-      display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-      gap: 18px; margin-top: 85px; text-align: left;
+
+    .primary {
+      color: white;
+      background: linear-gradient(110deg, #7056e9, #a080ff);
+      box-shadow: 0 8px 30px #806aff44;
     }
-    .card {
-      background: #ffffff08; border: 1px solid #ffffff15;
-      border-radius: 16px; padding: 25px;
+
+    .secondary {
+      color: white;
+      background: #ffffff0b;
+      border: 1px solid #ffffff20;
     }
-    .card .symbol { font-size: 27px; margin-bottom: 17px; }
-    .card h3 { margin-bottom: 10px; }
-    .card p { color: #a4a8bd; line-height: 1.6; font-size: 14px; }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 90px;
+    }
+
+    .card, .panel {
+      background: linear-gradient(145deg, #171c35, #101326);
+      border: 1px solid #ffffff16;
+      border-radius: 15px;
+      padding: 25px;
+    }
+
+    .card-icon {
+      font-size: 30px;
+      margin-bottom: 18px;
+    }
+
+    .card h3 { margin-bottom: 12px; }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 13px;
+    }
+
     #dashboard {
-      display: none; margin: 45px auto 0; max-width: 650px;
-      text-align: left; background: #ffffff0b; border: 1px solid #ffffff20;
-      border-radius: 16px; padding: 25px;
+      display: none;
+      margin-top: 60px;
     }
-    #dashboard p { color: #b7bad0; margin: 12px 0; }
-    #message { margin-top: 18px; color: #ffb6b6; }
-    footer { text-align: center; padding: 30px; color: #777b91; font-size: 12px; }
-    @media(max-width:600px) {
-      header { padding: 20px; }
-      main { padding-top: 65px; }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .panel h3 { margin-bottom: 15px; }
+
+    .panel input, .panel select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 16px;
+      border-radius: 8px;
+      background: #090d1d;
+      border: 1px solid #303858;
+      color: white;
+    }
+
+    .panel label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .full { width: 100%; }
+
+    #botList {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bot-item {
+      padding: 14px;
+      background: #090d1d;
+      border: 1px solid #303858;
+      border-radius: 10px;
+    }
+
+    .bot-item p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 8px 0;
+    }
+
+    .bot-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .bot-actions button {
+      padding: 8px 11px;
+      font-size: 11px;
+      background: #292e50;
+      color: white;
+    }
+
+    #consolePanel {
+      display: none;
+      margin-top: 20px;
+    }
+
+    #consoleOutput {
+      background: #05070f;
+      color: #70e4df;
+      padding: 18px;
+      border-radius: 9px;
+      min-height: 180px;
+      max-height: 350px;
+      overflow: auto;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    #message {
+      margin-top: 20px;
+      color: #ffaaaa;
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      border-top: 1px solid #ffffff15;
+      color: #727a98;
+      font-size: 12px;
+    }
+
+    @media(max-width: 600px) {
+      header { padding: 0 18px; }
+      main { padding: 65px 18px; }
+      h1 { letter-spacing: -2px; }
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="logo">FREDDO<span>HOSTING</span></div>
-    <div class="status">● Hosting platform</div>
-  </header>
 
-  <main>
+<body>
+
+<header>
+  <div class="logo">FREDDO<span>HOSTING</span></div>
+  <div class="status">● HOSTING PLATFORM</div>
+</header>
+
+<main>
+
+  <section class="hero">
     <div class="tag">DISCORD BOT HOSTING</div>
-    <h1>YOUR BOTS.<br><span>YOUR CONTROL.</span></h1>
-    <p class="intro">
-      Beheer je Discord bots vanuit één overzichtelijk dashboard.
-      Log in met Discord en ontdek FREDDO HOSTING.
+
+    <h1>
+      YOUR BOTS.<br>
+      <span>YOUR CONTROL.</span>
+    </h1>
+
+    <p class="description">
+      Welkom bij FREDDO HOSTING. Beheer je Discord-bots
+      met een modern dashboard, realtime console en
+      ondersteuning voor Node.js en Python.
     </p>
 
-    <button class="login" id="loginBtn" onclick="login()">
-      Discord Login →
-    </button>
+    <div class="hero-actions">
+      <button class="primary" id="loginBtn">
+        Login met Discord →
+      </button>
 
-    <section id="dashboard">
-      <h2>Welkom bij FREDDO HOSTING</h2>
-      <p id="userInfo">Gebruiker laden...</p>
-      <p>Accountstatus: <strong>Ingelogd</strong></p>
-      <button onclick="logout()">Uitloggen</button>
-    </section>
+      <button class="secondary"
+        onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+        Ontdek functies
+      </button>
+    </div>
 
     <div id="message"></div>
+  </section>
 
-    <section class="cards">
-      <article class="card">
-        <div class="symbol">🤖</div>
-        <h3>Discord bots</h3>
-        <p>Een centrale plek voor het beheren van je botprojecten.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">⚡</div>
-        <h3>Realtime beheer</h3>
-        <p>Een basis voor statusinformatie en beheer vanuit je dashboard.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">📁</div>
-        <h3>Projectbestanden</h3>
-        <p>Bereid je projecten voor op Node.js- en Python-hosting.</p>
-      </article>
-    </section>
-  </main>
+  <section id="dashboard">
 
-  <footer>© 2026 FREDDO HOSTING — All rights reserved.</footer>
+    <div class="dashboard-header">
+      <div>
+        <div class="tag">CONTROL PANEL</div>
+        <h2 style="margin-top:15px">
+          Welkom, <span id="username">Gebruiker</span>
+        </h2>
+      </div>
 
-  <script>
-    async function checkLogin() {
-      try {
-        const response = await fetch('/api/me');
-        const data = await response.json();
+      <button class="secondary" id="logoutBtn">
+        Uitloggen
+      </button>
+    </div>
 
-        if (data.user) {
-          document.getElementById('dashboard').style.display = 'block';
-          document.getElementById('loginBtn').style.display = 'none';
-          document.getElementById('userInfo').textContent =
-            'Ingelogd als: ' + data.user.username;
-        }
-      } catch {
-        document.getElementById('message').textContent =
-          'Kan de server momenteel niet bereiken.';
-      }
+    <div class="dashboard-grid">
+
+      <div class="panel">
+        <h3>＋ Nieuwe bot</h3>
+
+        <form id="uploadForm">
+
+          <label for="botName">Botnaam</label>
+          <input id="botName" name="name"
+            placeholder="Mijn Discord Bot" required>
+
+          <label for="botRuntime">Runtime</label>
+          <select id="botRuntime" name="runtime">
+            <option value="node">Node.js</option>
+            <option value="python">Python</option>
+          </select>
+
+          <label for="botFile">Project ZIP</label>
+          <input id="botFile" name="file"
+            type="file" accept=".zip" required>
+
+          <button class="primary full" type="submit">
+            Upload bot
+          </button>
+
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Mijn bots</h3>
+
+        <div id="botList">
+          <p>Je hebt nog geen bots toegevoegd.</p>
+        </div>
+
+        <button class="secondary full"
+          style="margin-top:15px" id="refreshBots">
+          Vernieuwen
+        </button>
+      </div>
+
+    </div>
+
+    <div class="panel" id="consolePanel">
+      <div class="dashboard-header">
+        <h3>Live console</h3>
+        <button class="secondary" id="consoleClose">Sluiten</button>
+      </div>
+
+      <pre id="consoleOutput">Wachten op uitvoer...</pre>
+    </div>
+
+  </section>
+
+  <section class="features" id="features">
+
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>Discord bots</h3>
+      <p>Beheer je eigen Discord-botprojecten vanuit één dashboard.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Node.js & Python</h3>
+      <p>Ondersteuning voor twee populaire bot-runtimes.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">📡</div>
+      <h3>Live console</h3>
+      <p>Bekijk de uitvoer en status van je botprocessen.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h3>Discord login</h3>
+      <p>Log veilig in via Discord OAuth2.</p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  © 2026 FREDDO HOSTING — ALL RIGHTS RESERVED
+</footer>
+
+<script>
+"use strict";
+
+/*
+  CONFIGURATIE:
+  Vul hier je echte HTTPS-backendadres in.
+  Voorbeeld: https://hosting.jouwdomein.nl
+  Zet hier NOOIT je Discord Client Secret of bot-token.
+*/
+const API_BASE = "https://VUL-HIER-JOUW-BACKEND-DOMEIN-IN";
+
+const $ = id => document.getElementById(id);
+
+async function api(path, options = {}) {
+  if (!API_BASE.startsWith("https://") ||
+      API_BASE.includes("VUL-HIER")) {
+    throw new Error("Backend URL is nog niet ingesteld.");
+  }
+
+  const headers = new Headers(options.headers || {});
+
+  if (!(options.body instanceof FormData) &&
+      options.body &&
+      !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(API_BASE + path, {
+    credentials: "include",
+    ...options,
+    headers
+  });
+
+  const type = response.headers.get("content-type") || "";
+  const data = type.includes("application/json")
+    ? await response.json()
+    : await response.text();
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data === "string"
+        ? data
+        : data.error || data.message || "API-fout"
+    );
+  }
+
+  return data;
+}
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+async function login() {
+  try {
+    if (!API_BASE.startsWith("https://") ||
+        API_BASE.includes("VUL-HIER")) {
+      throw new Error("Stel eerst je backend URL in.");
     }
 
-    function login() {
-      window.location.href = '/auth/discord';
+    window.location.href = API_BASE + "/auth/discord";
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function loadUser() {
+  try {
+    const data = await api("/api/me");
+
+    if (data.user) {
+      $("dashboard").style.display = "block";
+      $("loginBtn").style.display = "none";
+      $("username").textContent =
+        data.user.username || "Gebruiker";
+
+      await loadBots();
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function logout() {
+  try {
+    await api("/auth/logout", { method: "POST" });
+    location.reload();
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function loadBots() {
+  try {
+    const data = await api("/api/bots");
+    const bots = data.bots || [];
+
+    $("botList").replaceChildren();
+
+    if (!bots.length) {
+      $("botList").textContent = "Je hebt nog geen bots.";
+      return;
     }
 
-    async function logout() {
-      await fetch('/auth/logout', { method: 'POST' });
-      window.location.reload();
-    }
+    bots.forEach(bot => {
+      const item = document.createElement("div");
+      item.className = "bot-item";
 
-    checkLogin();
-  </script>
+      const title = document.createElement("strong");
+      title.textContent = bot.name || "Mijn bot";
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (bot.status || "Onbekend");
+
+      const actions = document.createElement("div");
+      actions.className = "bot-actions";
+
+      [["Start","start"],["Stop","stop"],
+       ["Herstart","restart"],["Console","console"]]
+        .forEach(([label, action]) => {
+          const button = document.createElement("button");
+          button.textContent = label;
+          button.onclick = () => action === "console"
+            ? loadConsole(bot.id)
+            : controlBot(bot.id, action);
+
+          actions.appendChild(button);
+        });
+
+      item.append(title, status, actions);
+      $("botList").appendChild(item);
+    });
+
+  } catch (error) {
+    message("Bots laden mislukt: " + error.message);
+  }
+}
+
+async function controlBot(id, action) {
+  try {
+    await api(`/api/bots/${encodeURIComponent(id)}/${action}`, {
+      method: "POST"
+    });
+
+    message("Bot opdracht verstuurd.");
+    await loadBots();
+
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function uploadBot(event) {
+  event.preventDefault();
+
+  const file = $("botFile").files[0];
+  const name = $("botName").value.trim();
+  const runtime = $("botRuntime").value;
+
+  if (!file || !name) {
+    message("Vul alle velden in.");
+    return;
+  }
+
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    message("Alleen ZIP-bestanden zijn toegestaan.");
+    return;
+  }
+
+  if (file.size > 25 * 1024 * 1024) {
+    message("Maximaal 25 MB.");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("name", name);
+  form.append("runtime", runtime);
+
+  try {
+    await api("/api/bots/upload", {
+      method: "POST",
+      body: form
+    });
+
+    message("Botproject geüpload.");
+    $("uploadForm").reset();
+    await loadBots();
+
+  } catch (error) {
+    message("Upload mislukt: " + error.message);
+  }
+}
+
+async function loadConsole(id) {
+  try {
+    const data = await api(
+      `/api/bots/${encodeURIComponent(id)}/logs`
+    );
+
+    $("consolePanel").style.display = "block";
+
+    $("consoleOutput").textContent =
+      Array.isArray(data.logs)
+        ? data.logs.join("\n")
+        : data.logs || "Geen console-uitvoer.";
+
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+$("loginBtn").addEventListener("click", login);
+$("logoutBtn").addEventListener("click", logout);
+$("uploadForm").addEventListener("submit", uploadBot);
+$("refreshBots").addEventListener("click", loadBots);
+
+$("consoleClose").addEventListener("click", () => {
+  $("consolePanel").style.display = "none";
+});
+
+loadUser();
+</script>
+
 </body>
 </html>
