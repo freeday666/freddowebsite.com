@@ -1,76 +1,143 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freddo Verify — Discord Login</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FREDDO HOSTING</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at top, #1f1a10 0%, #0a0a0c 55%, #050507 100%);
-      color: #f5f5f5; padding: 20px;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #f5f5ff;
+      background: radial-gradient(circle at 50% 0%, #20245c, #090a16 55%, #05060c);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 25px 8%; border-bottom: 1px solid #ffffff15;
+    }
+    .logo { font-size: 23px; font-weight: 900; letter-spacing: 2px; }
+    .logo span { color: #8b75ff; }
+    .status { color: #9cffa9; font-size: 13px; }
+    main { max-width: 1050px; margin: auto; padding: 100px 25px; text-align: center; }
+    .tag {
+      display: inline-block; padding: 9px 16px; border: 1px solid #7060ff66;
+      border-radius: 30px; color: #bcb2ff; background: #7060ff16;
+      font-size: 12px; letter-spacing: 1px;
+    }
+    h1 { font-size: clamp(42px, 8vw, 76px); margin: 25px 0 15px; }
+    h1 span { color: #9584ff; }
+    .intro { color: #aaaec5; line-height: 1.7; max-width: 650px; margin: auto; }
+    button {
+      border: 0; cursor: pointer; border-radius: 10px; padding: 15px 25px;
+      color: white; font-size: 15px; font-weight: bold;
+      background: linear-gradient(110deg, #6554ed, #9877ff);
+      box-shadow: 0 8px 35px #765aff40;
+    }
+    button:hover { transform: translateY(-2px); }
+    .login { margin-top: 30px; }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+      gap: 18px; margin-top: 85px; text-align: left;
     }
     .card {
-      width: 100%; max-width: 440px; background: rgba(18, 18, 22, 0.94);
-      border: 1px solid rgba(255, 196, 0, 0.28); border-radius: 18px; overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); text-align: center;
+      background: #ffffff08; border: 1px solid #ffffff15;
+      border-radius: 16px; padding: 25px;
     }
-    .banner { width: 100%; height: 180px; object-fit: cover; border-bottom: 2px solid #d4af37; }
-    .content { padding: 28px 24px 30px; }
-    .badge {
-      display: inline-block; background: rgba(212, 175, 55, 0.14); color: #ffd54f;
-      border: 1px solid rgba(212, 175, 55, 0.4); padding: 5px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; margin-bottom: 14px;
+    .card .symbol { font-size: 27px; margin-bottom: 17px; }
+    .card h3 { margin-bottom: 10px; }
+    .card p { color: #a4a8bd; line-height: 1.6; font-size: 14px; }
+    #dashboard {
+      display: none; margin: 45px auto 0; max-width: 650px;
+      text-align: left; background: #ffffff0b; border: 1px solid #ffffff20;
+      border-radius: 16px; padding: 25px;
     }
-    h1 { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
-    p { font-size: 14px; line-height: 1.55; color: #b8b8c2; margin-bottom: 24px; }
-    .btn {
-      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
-      padding: 14px 20px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, #5865f2, #404eed); color: #fff;
-      font-size: 16px; font-weight: 700; cursor: pointer;
+    #dashboard p { color: #b7bad0; margin: 12px 0; }
+    #message { margin-top: 18px; color: #ffb6b6; }
+    footer { text-align: center; padding: 30px; color: #777b91; font-size: 12px; }
+    @media(max-width:600px) {
+      header { padding: 20px; }
+      main { padding-top: 65px; }
     }
-    .status { margin-top: 16px; font-size: 13px; color: #9ca3af; min-height: 20px; }
-    .status.ok { color: #4ade80; font-weight: 600; }
-    .status.err { color: #f87171; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <img class="banner" src="https://cdn.discordapp.com/attachments/1585052626326655028/1585340905508835551/image_9eaac2fd-6f6d-43ff-8372-92a2dbb88cf7.jpg?ex=6b2d4f46&is=6b2bfdc6&hm=c01c3beea81d38d2b8f7eff0f84e5446c08d5aecfb3e5eb864f51451e341e000&" alt="Banner" />
-    <div class="content">
-      <div class="badge">🔒 Freddo Verify</div>
-      <h1>Login met Discord</h1>
-      <p>⌛ Loading access...<br />Klik op Verify om in te loggen en de <strong>Members</strong> rol te ontvangen.</p>
-      <button class="btn" id="verifyBtn" type="button">👤 Verify</button>
-      <div class="status" id="status">Klaar om te verifiëren</div>
-    </div>
-  </div>
+  <header>
+    <div class="logo">FREDDO<span>HOSTING</span></div>
+    <div class="status">● Hosting platform</div>
+  </header>
+
+  <main>
+    <div class="tag">DISCORD BOT HOSTING</div>
+    <h1>YOUR BOTS.<br><span>YOUR CONTROL.</span></h1>
+    <p class="intro">
+      Beheer je Discord bots vanuit één overzichtelijk dashboard.
+      Log in met Discord en ontdek FREDDO HOSTING.
+    </p>
+
+    <button class="login" id="loginBtn" onclick="login()">
+      Discord Login →
+    </button>
+
+    <section id="dashboard">
+      <h2>Welkom bij FREDDO HOSTING</h2>
+      <p id="userInfo">Gebruiker laden...</p>
+      <p>Accountstatus: <strong>Ingelogd</strong></p>
+      <button onclick="logout()">Uitloggen</button>
+    </section>
+
+    <div id="message"></div>
+
+    <section class="cards">
+      <article class="card">
+        <div class="symbol">🤖</div>
+        <h3>Discord bots</h3>
+        <p>Een centrale plek voor het beheren van je botprojecten.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">⚡</div>
+        <h3>Realtime beheer</h3>
+        <p>Een basis voor statusinformatie en beheer vanuit je dashboard.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">📁</div>
+        <h3>Projectbestanden</h3>
+        <p>Bereid je projecten voor op Node.js- en Python-hosting.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>© 2026 FREDDO HOSTING — All rights reserved.</footer>
 
   <script>
-    // Gebruik bij voorkeur de callback-URL van je backend (Worker) als redirect_uri
-    // in zowel Discord Developer Portal als deze link.
-    const OAUTH_URL =
-      "https://discord.com/oauth2/authorize?client_id=1580903754201436172&response_type=code&redirect_uri=https%3A%2F%2Fdiscord.gg%2F7td99NMk7V&scope=identify+guilds+guilds.join";
+    async function checkLogin() {
+      try {
+        const response = await fetch('/api/me');
+        const data = await response.json();
 
-    const btn = document.getElementById("verifyBtn");
-    const statusEl = document.getElementById("status");
-
-    btn.addEventListener("click", () => {
-      btn.disabled = true;
-      statusEl.textContent = "⏳ Doorsturen naar Discord...";
-      window.location.href = OAUTH_URL;
-    });
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("verified") === "1") {
-      statusEl.className = "status ok";
-      statusEl.textContent = "✅ Geverifieerd! Je Members rol is toegekend.";
-    } else if (params.get("error")) {
-      statusEl.className = "status err";
-      statusEl.textContent = "❌ Verificatie mislukt: " + params.get("error");
+        if (data.user) {
+          document.getElementById('dashboard').style.display = 'block';
+          document.getElementById('loginBtn').style.display = 'none';
+          document.getElementById('userInfo').textContent =
+            'Ingelogd als: ' + data.user.username;
+        }
+      } catch {
+        document.getElementById('message').textContent =
+          'Kan de server momenteel niet bereiken.';
+      }
     }
+
+    function login() {
+      window.location.href = '/auth/discord';
+    }
+
+    async function logout() {
+      await fetch('/auth/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    checkLogin();
   </script>
 </body>
 </html>
