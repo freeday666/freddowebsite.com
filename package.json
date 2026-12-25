@@ -1,16 +1,20 @@
-
 {
-  "name": "oranjestad-roleplay",
+  "name": "spamuraai-temporary-mail",
   "version": "1.0.0",
   "private": true,
+  "description": "SpamuraAI temporary email website with webhook-based inbound mail and realtime inbox updates.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
   }
 }

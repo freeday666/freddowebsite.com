@@ -1,73 +1,95 @@
-<div align="center">
+# SpamuraAI Temporary Mail
 
-<!-- Animated Wave Header -->
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b0d12,50:5865F2,100:00f2fe&height=230&section=header&text=Free%20PFP%20Community&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Gratis%20Profile%20Pictures%20%E2%80%A2%20Gaming%20%E2%80%A2%20Community%20Hub&descAlignY=58&descSize=18" width="100%" alt="Free PFP Community Banner"/>
+Een zelfstandige Node.js-startversie met:
+- website voor tijdelijke e-mailadressen;
+- JSON-bestandsopslag (geen SQL-database nodig);
+- realtime inbox-updates via Server-Sent Events;
+- afgeschermde inboxen met toegangstokens;
+- inbound webhook endpoint voor echte e-mailberichten;
+- vaste startinbox `cbq93@spamuraai.com` die je eenmalig kunt claimen.
 
-<!-- Animated Typing SVG -->
-<a href="https://discord.gg/e8nb5r2UJB">
-  <img src="https://readme-typing-svg.demolab.com?font=Plus+Jakarta+Sans&weight=700&size=21&duration=3000&pause=1000&color=5865F2&center=true&vCenter=true&multiline=true&width=720&height=70&lines=Welcome+to+the+Free+PFP+Community!;Check+out+free+PFPs%2C+share+ideas%2C+and+meet+new+people." alt="Typing Animation" />
-</a>
+## 1. Benodigdheden
 
-<br/>
+Installeer Node.js 20 of hoger: https://nodejs.org/
 
-<!-- Status & Link Badges -->
-<p>
-  <a href="https://discord.gg/e8nb5r2UJB">
-    <img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord Invite"/>
-  </a>
-  <a href="https://vaultcord.win/stophackingnl">
-    <img src="https://img.shields.io/badge/Vaultcord-Verify%20Portal-00f2fe?style=for-the-badge&logo=shield&logoColor=0b0d12" alt="Vaultcord"/>
-  </a>
-  <a href="https://restorecord.com/verify/SPECIAL%20FORCES">
-    <img src="https://img.shields.io/badge/RestoreCord-Special%20Forces-EB459E?style=for-the-badge&logo=lock&logoColor=white" alt="RestoreCord"/>
-  </a>
-</p>
+## 2. Installeren op Windows
 
-<p>
-  <img src="https://img.shields.io/badge/Mention-%40everyone%20%40here-5865F2?style=flat-square" alt="Mention"/>
-  <img src="https://img.shields.io/badge/HTML5-Single%20File-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5"/>
-  <img src="https://img.shields.io/badge/CSS3-Glassmorphism%20%26%20Animations-1572B6?style=flat-square&logo=css3&logoColor=white" alt="CSS3"/>
-  <img src="https://img.shields.io/badge/JavaScript-Interactive%20UI-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript"/>
-</p>
+1. Pak de projectmap uit.
+2. Open de map `spamuraai` in Verkenner.
+3. Kopieer `.env.example` naar `.env`.
+4. Vul in `.env` twee lange, unieke geheimen in:
+   - `WEBHOOK_SECRET`
+   - `INITIAL_INBOX_KEY`
+5. Open een terminal in de projectmap en voer uit:
 
-</div>
+```powershell
+npm install
+npm start
+```
 
----
+6. Open http://localhost:3000
 
-## 📢 Community Announcement (`@here` `@everyone`)
+## 3. De startinbox openen
 
-> **Welcome to the Free PFP Community!**  
-> Looking for free profile pictures and more? You’re in the right place! Join our friendly community to check out free PFPs, share ideas, and meet new people. Joining is completely optional, so feel free to stop by whenever you like.
->
-> You can message me if you have questions or want to get in touch. Discord isn’t my main way to stay in contact—I mostly use it to play games, stream, and hang out with others—so I may not always be available. Online friendships can change, so be kind, have fun, and don’t forget to join the community!
+Vul op de website de waarde van `INITIAL_INBOX_KEY` uit `.env` in. Hiermee claim je eenmalig `cbq93@spamuraai.com`. Het toegangstoken wordt in de huidige browsersessie bewaard. Wis de browsersessie niet voordat je het token veilig hebt opgeslagen; de startinbox kan niet opnieuw worden geclaimd.
 
----
+Voor nieuwe adressen klik je op **Nieuw adres**. Deze adressen zijn standaard 24 uur geldig.
 
-## 🔗 Officiële Links & Verificatie
+## 4. Echte e-mails ontvangen
 
-| Platform / Portaal | Beschrijving | Directe Link |
-| :--- | :--- | :--- |
-| 💬 **Free PFP Community** | Officiële Discord server voor gratis avatars & gaming | [**discord.gg/e8nb5r2UJB**](https://discord.gg/e8nb5r2UJB) |
-| 🛡️ **Vaultcord** | Backup & leden-verificatie (`stophackingnl`) | [**vaultcord.win/stophackingnl**](https://vaultcord.win/stophackingnl) |
-| 🎖️ **RestoreCord** | Verificatieportaal (`SPECIAL FORCES`) | [**restorecord.com/verify/SPECIAL%20FORCES**](https://restorecord.com/verify/SPECIAL%20FORCES) |
+De app kan e-mails aannemen via:
 
----
+`POST https://JOUW-PUBLIEKE-DOMEIN/webhooks/inbound-email`
 
-## ✨ Website Features & Design
+Vereiste header:
 
-Deze repository bevat een moderne, responsieve **single-file HTML landing page** (`index.html`) met een donker Discord-thema (`#0b0d12`), Blurple accenten (`#5865F2`) en vloeiende CSS/JS-animaties:
+`x-spamuraai-webhook-secret: DEZELFDE_WAARDE_ALS_WEBHOOK_SECRET`
 
-* **🎨 Modern Glassmorphism UI:** Donkere kaarten met subtiele glow-effecten, backdrop-blur en zwevende achtergrond-orbs.
-* **🖼️ Interactieve PFP Galerij:** Filter op categorie (*Gaming*, *Cyber*, *Minimal*, *Anime*) en bekijk avatars in een interactieve preview-modal.
-* **📋 One-Click Invite Copy:** Kopieer de Discord-uitnodigingslink met één klik inclusief geanimeerde toast-melding.
-* **🔐 Directe Verificatiekaarten:** Overzichtelijke toegang tot zowel **Vaultcord** als **RestoreCord**.
-* **📱 100% Responsive:** Geoptimaliseerd voor desktop, tablet en mobiel zonder externe afhankelijkheden.
+Verwachte JSON-velden:
 
----
+```json
+{
+  "to": "cbq93@spamuraai.com",
+  "from": "afzender@example.com",
+  "subject": "Testbericht",
+  "text": "Dit is een echte testmail."
+}
+```
 
-## 🚀 Snelle Start (Lokaal & Hosting)
+De webhook is een generieke adapter. Bij een provider met een andere payload moet je de veldnamen in `parseInbound()` in `server.js` aanpassen aan de documentatie van die provider.
 
-1. **Download of kloon** het bestand `index.html`:
-   ```bash
-   git clone [https://github.com/jouw-gebruikersnaam/free-pfp-community.git](https://github.com/jouw-gebruikersnaam/free-pfp-community.git)
-   cd free-pfp-community
+**Belangrijk:** alleen de app starten is niet genoeg om echte e-mails te ontvangen. Je moet:
+1. een inbound e-mailprovider kiezen die inkomende mail en webhooks ondersteunt;
+2. bij die provider `spamuraai.com` toevoegen en verifiëren;
+3. de door die provider opgegeven MX-records invoeren bij de DNS-beheerder van je domein;
+4. de webhook op het publieke HTTPS-adres instellen;
+5. dezelfde geheime webhookwaarde configureren;
+6. een echte testmail sturen en controleren of deze in de inbox verschijnt.
+
+Zolang je geen toegang hebt tot de DNS-instellingen van `spamuraai.com`, kun je deze DNS-stap nog niet uitvoeren. Vraag de domeineigenaar of beheerder om toegang of om de records voor je toe te voegen.
+
+## 5. Veiligheid en productie
+
+- Gebruik HTTPS voor publiek gebruik.
+- Gebruik sterke, unieke secrets.
+- Beperk toegang tot de `.env`- en `data`-map.
+- Maak back-ups van `data/store.json`.
+- Configureer rate limiting, monitoring, retentie en malware-scanning voordat je dit publiek aanbiedt.
+- De huidige versie slaat berichttekst op in JSON. Het is een functionele starter, geen volledig geharde publieke e-maildienst.
+- HTML-e-mail wordt in deze starter niet als actieve HTML weergegeven; de backend bewaart een tekstweergave.
+- Bij een restart blijven inboxen en berichten in `data/store.json` bewaard.
+
+## 6. API-overzicht
+
+- `GET /api/health` — backendstatus
+- `POST /api/inboxes` — nieuw tijdelijk adres
+- `POST /api/inboxes/claim-initial` — claim de startinbox
+- `GET /api/inbox` — berichtenlijst (Bearer-token)
+- `GET /api/messages/:id` — bericht openen (Bearer-token)
+- `DELETE /api/messages/:id` — bericht verwijderen (Bearer-token)
+- `GET /api/events?token=...` — realtime events
+- `POST /webhooks/inbound-email` — inbound e-mail webhook
+
+## Base44
+
+Deze bestanden zijn een zelfstandige Node.js-app en worden niet automatisch naar Base44 geüpload. Base44 heeft een eigen projectstructuur en backendmogelijkheden; je kunt de README en bronbestanden gebruiken als implementatiebasis, maar de Node-server draait niet automatisch binnen Base44.
