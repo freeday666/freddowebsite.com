@@ -60,6 +60,8 @@ Write-Host "`nFREDDO HOSTING is voorbereid!" -ForegroundColor Green
 Write-Host "Host token: $token" -ForegroundColor Yellow
 Write-Host "Bewaar deze token veilig; deel hem nooit."
 Write-Host "SESSION_SECRET en BOT_TOKEN_ENCRYPTION_KEY zijn veilig gegenereerd in .env."
-Write-Host "Start de host-agent met: node hosting/agent.js"
+Write-Host "Start het website/API-backend in een apart CMD-venster met: npm start"
+Write-Host "Open de botportal: http://localhost:3000/freddo-hosting.html"
+Write-Host "Start de FiveM host-agent in een tweede CMD-venster met: npm run host"
 Write-Host "Open: http://127.0.0.1:3011"
 Write-Host "FiveM gebruikt TCP en UDP op de gamepoort (standaard 30120)."
