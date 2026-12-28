@@ -15,18 +15,22 @@ $rng.GetBytes($bytes)
 $rng.Dispose()
 $token = [Convert]::ToBase64String($bytes).Replace('+','-').Replace('/','_').TrimEnd('=')
 Set-EnvValue "HOST_AGENT_TOKEN" $token
-$secretBytes = New-Object byte[] 48
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($secretBytes)
-$rng.Dispose()
-$sessionSecret = [Convert]::ToBase64String($secretBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
-Set-EnvValue "SESSION_SECRET" $sessionSecret
-$botKeyBytes = New-Object byte[] 48
-$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($botKeyBytes)
-$rng.Dispose()
-$botEncryptionKey = [Convert]::ToBase64String($botKeyBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
-Set-EnvValue "BOT_TOKEN_ENCRYPTION_KEY" $botEncryptionKey
+if ($envText -notmatch '(?m)^SESSION_SECRET=(?!vervang-door).{32,}$') {
+  $secretBytes = New-Object byte[] 48
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  $rng.GetBytes($secretBytes)
+  $rng.Dispose()
+  $sessionSecret = [Convert]::ToBase64String($secretBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
+  Set-EnvValue "SESSION_SECRET" $sessionSecret
+}
+if ($envText -notmatch '(?m)^BOT_TOKEN_ENCRYPTION_KEY=(?!vervang-door).{32,}$') {
+  $botKeyBytes = New-Object byte[] 48
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  $rng.GetBytes($botKeyBytes)
+  $rng.Dispose()
+  $botEncryptionKey = [Convert]::ToBase64String($botKeyBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
+  Set-EnvValue "BOT_TOKEN_ENCRYPTION_KEY" $botEncryptionKey
+}
 Set-EnvValue "HOST_AGENT_PORT" "3011"
 Set-EnvValue "HOST_AGENT_BIND" "127.0.0.1"
 Set-EnvValue "HOST_ROOT" "./hosting-data/instances"
