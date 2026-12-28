@@ -6,4 +6,6 @@ node_modules/
 data/
 uploads/
 logs/
+hosting-data/
+hosting/fxserver/
 .DS_Store

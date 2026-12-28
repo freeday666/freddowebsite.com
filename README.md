@@ -1,39 +1,47 @@
-# FREDDONL ULTIMATE
+# FREDDONL ULTIMATE + FREDDO HOSTING
 
-Nederlandstalig Discord-community dashboard met Node.js backend en Discord-bot.
+Nederlandstalig Discord-communitydashboard met Node.js backend, Discord-bot en lokale hostingagent voor FiveM FXServer en botprocessen.
 
-## Inbegrepen
-- Responsieve webinterface en accountdashboard.
+## Dashboard en Discord
 - Registratie met wachtwoordhashing en verplichte e-mailverificatie via SMTP.
 - Discord OAuth2-login (identify + email).
 - Sessies in SQLite, rate limiting en beveiligingsheaders.
-- Product-/voorraadbeheer met SQLite-opslag.
-- Activiteitenlog en beveiligde bestandsupload (maximaal 10 MB).
+- Product-/voorraadbeheer, activiteitenlog en bestandsuploads.
 - Discord.js-bot met /ping, /clear en /verifieer plus welkomstbericht.
 - Alternatieve Python-bot met /ping en /verifieer.
 
-## Lokaal starten
-1. Installeer Node.js 20 of hoger.
+## FREDDO HOSTING
+- Lokale Windows-hostagent voor FiveM FXServer, Node.js-bots en Python-bots.
+- Instances aanmaken, starten, stoppen en herstarten.
+- Processtatus, console-output en servercommando's.
+- Tekstbestanden in instance-mappen bekijken en opslaan.
+- Eigen server.cfg, gamepoort en Cfx.re license key per FiveM-instance.
+- Installatiehandleiding en PowerShell-installer: hosting/install-windows.ps1.
+
+## Installatie
+1. Installeer Node.js 20+.
 2. Voer `npm install` uit.
-3. Kopieer `.env.example` naar `.env` en vul de waarden in.
-4. Stel een unieke `SESSION_SECRET` van minimaal 32 tekens in.
-5. Configureer SMTP voordat je registratie gebruikt.
-6. Start het dashboard met `npm start` en open http://localhost:3000.
-7. Start in een tweede terminal de bot met `npm run bot`.
+3. Kopieer `.env.example` naar `.env`; configureer SESSION_SECRET, Discord en SMTP indien je het webdashboard gebruikt.
+4. Start het webdashboard met `npm start` (http://localhost:3000).
+5. Voor lokale hosting: voer PowerShell als gewone gebruiker uit met `powershell -ExecutionPolicy Bypass -File .\hosting\install-windows.ps1`.
+6. Start de hostagent met `npm run host` en open http://127.0.0.1:3011.
+7. Bewaar de gegenereerde HOST_AGENT_TOKEN veilig.
 
-## Discord instellen
-Maak een applicatie en bot in de Discord Developer Portal. Zet de bot in je server met de benodigde intents en permissies. Vul `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_VERIFIED_ROLE_ID` en optioneel `DISCORD_WELCOME_CHANNEL_ID` in. Voor OAuth2 voeg je exact de waarde van `DISCORD_REDIRECT_URI` toe aan de Redirects van je Discord-app.
+## FiveM setup
+- Maak je eigen server key via https://portal.cfx.re/.
+- Download de aanbevolen FiveM/RedM Legacy server artifacts uitsluitend via https://docs.fivem.net/docs/server-download/.
+- De installer kan de directe Windows server.7z download-URL vanaf runtime.fivem.net ophalen en met 7-Zip uitpakken.
+- Maak daarna in het lokale FREDDO HOSTING-paneel een FiveM-instance aan.
+- Voor externe spelers moeten de gekozen gamepoort via TCP én UDP in Windows Firewall en router/NAT worden doorgelaten. De standaardpoort is 30120.
+- Raadpleeg de officiële handleiding: https://docs.fivem.net/docs/server-manual/setting-up-a-server-vanilla/.
 
-## Deploy
-De website kan als statische bestanden gepubliceerd worden, maar de volledige functionaliteit vereist de Node.js-server. Host `server.js` en `bot.js` op een Node-host die continu processen ondersteunt. Configureer daar alle variabelen uit `.env.example`. De Discord-bot draait niet op GitHub Pages of een statische Netlify-site.
+## Belangrijke hostinggrenzen
+Deze release is een lokale single-host beheeragent voor eigen servers, geen publieke multi-tenant verhuurdienst. Botcode draait onder het Windows-account van de agent en kan dus dezelfde rechten gebruiken. Start alleen vertrouwde code. Voor echte klantenhosting zijn container/VM-isolatie, aparte gebruikers, resource-quota, netwerkisolatie, facturatie en aanvullende authenticatie nodig.
+
+Laat HOST_AGENT_BIND op 127.0.0.1 staan en forward poort 3011 nooit naar internet. De website kan statisch worden gehost, maar de FXServer en botprocessen moeten draaien op een eigen Windows/Linux-host die aan blijft. GitHub Pages of EdgeOne voeren geen FXServer-processen uit.
 
 ## Veiligheid
 - Zet nooit echte tokens, wachtwoorden of SMTP-gegevens in GitHub.
-- `.env` staat in `.gitignore`; gebruik uitsluitend server-side environment variables.
-- Wijzig de standaard secrets en beperk Discord-botpermissies tot wat nodig is.
-- De eerste geverifieerde registratie krijgt de adminrol. Registreer daarom op een privé/vertrouwde installatie voordat je de site openbaar maakt.
-- Uploadbestanden worden buiten de publieke webroot bewaard.
-- Maak back-ups van de SQLite-database en uploads.
-
-## Bekende grenzen van deze eerste release
-Discord OAuth maakt een FREDDONL-account aan of logt in op basis van het Discord-e-mailadres; automatische Discord-roltoekenning gebeurt via het botcommando /verifieer. De uploadmodule is een eenvoudige beveiligde uploadinbox, geen volledige remote serverbestandsbrowser. Voor meerdere beheerders, tickets, uitgebreide moderatie, GitHub-commits vanuit het dashboard en realtime consolebeheer zijn aanvullende backendmodules nodig.
+- `.env` en hosting-data staan in `.gitignore`.
+- Roteer oude credentials die ooit in een publieke `.env` hebben gestaan.
+- Beperk Discord-botpermissies en maak back-ups van databases en serverbestanden.

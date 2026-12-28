@@ -1,12 +1,14 @@
 {
   "name": "freddonl-ultimate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "FREDDONL Discord bot en beveiligd beheerpaneel",
+  "description": "FREDDONL dashboard en FREDDO HOSTING voor lokale FiveM- en botservers",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "bot": "node bot.js",
+    "host": "node hosting/agent.js",
+    "host:install:windows": "powershell -ExecutionPolicy Bypass -File hosting/install-windows.ps1",
     "dev": "node --watch server.js"
   },
   "engines": { "node": ">=20" },
