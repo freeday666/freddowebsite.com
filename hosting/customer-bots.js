@@ -36,7 +36,9 @@ class CustomerBotManager {
         await interaction.reply({content:'Je ticket is aangemaakt: '+channel,ephemeral:true});
       }catch(e){console.error('Ticket error:',e);if(!interaction.replied)interaction.reply({content:'Ticket aanmaken mislukt. Controleer of de bot kanalen mag beheren.',ephemeral:true}).catch(()=>{});}
     });
+    const ready=new Promise((resolve,reject)=>{client.once('ready',()=>resolve(client));client.once('error',reject);});
     await client.login(token);
+    await ready;
     this.clients.set(id,client);
     client.once('ready',()=>console.log('[FREDDO BOT] '+client.user.tag+' online ('+id+')'));
     client.on('error',e=>console.error('[FREDDO BOT]',e));
