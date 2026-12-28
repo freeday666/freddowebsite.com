@@ -45,3 +45,15 @@ Laat HOST_AGENT_BIND op 127.0.0.1 staan en forward poort 3011 nooit naar interne
 - `.env` en hosting-data staan in `.gitignore`.
 - Roteer oude credentials die ooit in een publieke `.env` hebben gestaan.
 - Beperk Discord-botpermissies en maak back-ups van databases en serverbestanden.
+
+
+## FREDDO klant-botplatform (eerste versie)
+- Accountgebonden gratis proefperiode van 24 uur, gestart bij de eerste bot.
+- Discord-bot-token wordt AES-256-GCM versleuteld opgeslagen op de backend.
+- Prefixcommando's: `!daily` (10 credits per 24 uur), `!balance`, `!ticketpanel` en `!website`.
+- Discord OAuth-login koppelt het Discord-account aan het websiteaccount (zelfde e-mailadres).
+- Claimcodes kunnen door het eerste/admin-account worden aangemaakt en door klanten op `/freddo-hosting.html` worden ingewisseld.
+- Creditshop: 7 extra trialdagen (120 credits) of een extra bot-slot (300 credits).
+- Zet `BOT_TOKEN_ENCRYPTION_KEY` in de backend-`.env` op minimaal 32 willekeurige tekens. Verander deze sleutel niet nadat klanttokens zijn opgeslagen, tenzij je eerst tokens opnieuw laat invoeren.
+- Schakel **Message Content Intent** in via Discord Developer Portal voor prefixcommando's. De bot heeft kanaalbeheerrechten nodig om tickets aan te maken.
+- Dit is een eerste single-process versie: klant-bots draaien binnen dezelfde Node.js-service en zijn nog niet geïsoleerd in containers. Gebruik dit niet als onbeperkte publieke hosting voor onbekende gebruikers zonder aanvullende sandboxing, limieten en abuse-bescherming.
