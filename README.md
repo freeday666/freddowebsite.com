@@ -57,3 +57,5 @@ Laat HOST_AGENT_BIND op 127.0.0.1 staan en forward poort 3011 nooit naar interne
 - Zet `BOT_TOKEN_ENCRYPTION_KEY` in de backend-`.env` op minimaal 32 willekeurige tekens. Verander deze sleutel niet nadat klanttokens zijn opgeslagen, tenzij je eerst tokens opnieuw laat invoeren.
 - Schakel **Message Content Intent** in via Discord Developer Portal voor prefixcommando's. De bot heeft kanaalbeheerrechten nodig om tickets aan te maken.
 - Dit is een eerste single-process versie: klant-bots draaien binnen dezelfde Node.js-service en zijn nog niet geïsoleerd in containers. Gebruik dit niet als onbeperkte publieke hosting voor onbekende gebruikers zonder aanvullende sandboxing, limieten en abuse-bescherming.
+
+Voor de klantenportal start je `npm start` in een terminal en open je `http://localhost:3000/freddo-hosting.html`. De FXServer-agent blijft een afzonderlijk proces via `npm run host`.
