@@ -1,0 +1,3 @@
+[build]
+  publish = "."
+# Netlify is bedoeld voor de statische interface; de Discord-bot en sessiebackend draaien op een aparte Node-host.

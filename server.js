@@ -1,260 +1,36 @@
-require("dotenv").config();
-
-const express = require("express");
-const helmet = require("helmet");
-const cors = require("cors");
-const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
-
-const app = express();
-const PORT = Number(process.env.PORT || 3000);
-const DOMAIN = String(process.env.DOMAIN || "spamuraai.com").toLowerCase();
-const DATA_DIR = path.join(__dirname, "data");
-const DATA_FILE = path.join(DATA_DIR, "store.json");
-const DEFAULT_TTL_HOURS = Math.max(1, Number(process.env.DEFAULT_TTL_HOURS || 24));
-
-if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
-
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-      imgSrc: ["'self'", "data:"],
-      connectSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      frameAncestors: ["'none'"]
-    }
-  }
-}));
-app.use(cors({ origin: process.env.APP_ORIGIN || `http://localhost:${PORT}` }));
-app.use(express.json({ limit: "1mb" }));
-
-fs.mkdirSync(DATA_DIR, { recursive: true });
-
-function loadStore() {
-  try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-  } catch {
-    return { inboxes: [], messages: [] };
-  }
-}
-let store = loadStore();
-
-function saveStore() {
-  const temp = DATA_FILE + ".tmp";
-  fs.writeFileSync(temp, JSON.stringify(store, null, 2), "utf8");
-  fs.renameSync(temp, DATA_FILE);
-}
-
-function randomToken(bytes = 32) {
-  return crypto.randomBytes(bytes).toString("hex");
-}
-function normalizeLocalPart(value) {
-  return String(value || "").toLowerCase().trim();
-}
-function validLocalPart(value) {
-  return /^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/.test(value);
-}
-function getBearer(req) {
-  const header = req.headers.authorization || "";
-  return header.startsWith("Bearer ") ? header.slice(7) : "";
-}
-function findInboxByToken(token) {
-  if (!token) return null;
-  return store.inboxes.find(x => x.accessTokenHash === hash(token)) || null;
-}
-function hash(value) {
-  return crypto.createHash("sha256").update(String(value)).digest("hex");
-}
-function publicInbox(inbox) {
-  return {
-    id: inbox.id,
-    address: inbox.address,
-    createdAt: inbox.createdAt,
-    expiresAt: inbox.expiresAt,
-    expired: Date.now() >= inbox.expiresAt
-  };
-}
-function authorize(req, res, next) {
-  const inbox = findInboxByToken(getBearer(req));
-  if (!inbox || Date.now() >= inbox.expiresAt) {
-    return res.status(401).json({ error: "Inbox niet gevonden, verlopen of toegangstoken ongeldig." });
-  }
-  req.inbox = inbox;
-  next();
-}
-const clients = new Map();
-function publish(inboxId, event, data) {
-  const set = clients.get(inboxId);
-  if (!set) return;
-  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-  for (const response of set) response.write(payload);
-}
-function cleanText(value, max = 50000) {
-  return String(value || "").replace(/\u0000/g, "").slice(0, max);
-}
-function parseInbound(payload) {
-  // Generic webhook shape. Map your provider's webhook fields to these names if needed.
-  const to = payload.to || payload.recipient || payload.email || payload.envelope?.to?.[0];
-  const from = payload.from || payload.sender || payload.envelope?.from;
-  const subject = payload.subject || "(geen onderwerp)";
-  const text = payload.text || payload.textBody || payload.body?.text || "";
-  const html = payload.html || payload.htmlBody || payload.body?.html || "";
-  return { to: String(to || "").toLowerCase().trim(), from: cleanText(from, 500), subject: cleanText(subject, 500), text: cleanText(text), html: cleanText(html) };
-}
-
-app.get("/api/health", (_req, res) => {
-  res.json({
-    status: "ok",
-    domain: DOMAIN,
-    inboundWebhookConfigured: Boolean(process.env.WEBHOOK_SECRET),
-    initialInboxClaimConfigured: Boolean(process.env.INITIAL_INBOX_KEY),
-    message: "Backend actief. E-mailontvangst werkt pas na provider- en DNS-configuratie."
-  });
-});
-
-app.post("/api/inboxes/claim-initial", (req, res) => {
-  const configuredKey = process.env.INITIAL_INBOX_KEY;
-  if (!configuredKey || !crypto.timingSafeEqual(
-    Buffer.from(String(req.body.key || "")),
-    Buffer.from(String(configuredKey))
-  )) {
-    return res.status(403).json({ error: "Ongeldige initialisatiecode." });
-  }
-  let inbox = store.inboxes.find(x => x.address === `cbq93@${DOMAIN}`);
-  if (!inbox) {
-    const accessToken = randomToken();
-    inbox = {
-      id: crypto.randomUUID(),
-      address: `cbq93@${DOMAIN}`,
-      accessTokenHash: hash(accessToken),
-      createdAt: Date.now(),
-      expiresAt: Date.now() + 3650 * 24 * 60 * 60 * 1000,
-      permanent: true
-    };
-    store.inboxes.push(inbox);
-    saveStore();
-    return res.json({ inbox: publicInbox(inbox), accessToken });
-  }
-  return res.status(409).json({ error: "De initiële inbox is al geclaimd. Gebruik het eerder opgeslagen toegangstoken." });
-});
-
-app.post("/api/inboxes", (req, res) => {
-  const requested = normalizeLocalPart(req.body.localPart);
-  const localPart = requested || `sp${crypto.randomBytes(5).toString("hex")}`;
-  if (!validLocalPart(localPart)) {
-    return res.status(400).json({ error: "Gebruik 3-32 tekens: letters, cijfers, punt, streepje of underscore." });
-  }
-  const address = `${localPart}@${DOMAIN}`;
-  if (store.inboxes.some(x => x.address === address)) {
-    return res.status(409).json({ error: "Dit e-mailadres bestaat al. Kies een ander adres." });
-  }
-  const accessToken = randomToken();
-  const now = Date.now();
-  const ttl = Math.min(168, Math.max(1, Number(req.body.ttlHours || DEFAULT_TTL_HOURS)));
-  const inbox = {
-    id: crypto.randomUUID(),
-    address,
-    accessTokenHash: hash(accessToken),
-    createdAt: now,
-    expiresAt: now + ttl * 60 * 60 * 1000,
-    permanent: false
-  };
-  store.inboxes.push(inbox);
-  saveStore();
-  res.status(201).json({ inbox: publicInbox(inbox), accessToken });
-});
-
-app.get("/api/inbox", authorize, (req, res) => {
-  const messages = store.messages
-    .filter(x => x.inboxId === req.inbox.id)
-    .sort((a, b) => b.receivedAt - a.receivedAt)
-    .map(({ id, from, subject, text, receivedAt, read }) => ({
-      id, from, subject, preview: text.replace(/\s+/g, " ").slice(0, 150), receivedAt, read
-    }));
-  res.json({ inbox: publicInbox(req.inbox), messages });
-});
-
-app.get("/api/messages/:id", authorize, (req, res) => {
-  const message = store.messages.find(x => x.id === req.params.id && x.inboxId === req.inbox.id);
-  if (!message) return res.status(404).json({ error: "Bericht niet gevonden." });
-  message.read = true;
-  saveStore();
-  res.json({
-    message: {
-      id: message.id, from: message.from, subject: message.subject,
-      text: message.text, receivedAt: message.receivedAt
-    }
-  });
-});
-
-app.delete("/api/messages/:id", authorize, (req, res) => {
-  const before = store.messages.length;
-  store.messages = store.messages.filter(x => !(x.id === req.params.id && x.inboxId === req.inbox.id));
-  if (store.messages.length === before) return res.status(404).json({ error: "Bericht niet gevonden." });
-  saveStore();
-  publish(req.inbox.id, "inbox", { type: "deleted", id: req.params.id });
-  res.json({ ok: true });
-});
-
-app.get("/api/events", (req, res) => {
-  const inbox = findInboxByToken(req.query.token);
-  if (!inbox || Date.now() >= inbox.expiresAt) return res.status(401).end();
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache, no-transform");
-  res.setHeader("Connection", "keep-alive");
-  res.flushHeaders?.();
-  if (!clients.has(inbox.id)) clients.set(inbox.id, new Set());
-  clients.get(inbox.id).add(res);
-  res.write(`event: connected\ndata: {}\n\n`);
-  const heartbeat = setInterval(() => res.write(": heartbeat\n\n"), 25000);
-  req.on("close", () => {
-    clearInterval(heartbeat);
-    clients.get(inbox.id)?.delete(res);
-  });
-});
-
-// Inbound email endpoint. Configure your receiving provider to POST its parsed message here.
-app.post("/webhooks/inbound-email", (req, res) => {
-  const expected = process.env.WEBHOOK_SECRET || "";
-  const supplied = req.headers["x-spamuraai-webhook-secret"] || req.headers["x-webhook-secret"] || "";
-  if (!expected || supplied !== expected) return res.status(401).json({ error: "Webhook niet geautoriseerd." });
-
-  const inbound = parseInbound(req.body || {});
-  if (!inbound.to || !inbound.from) return res.status(400).json({ error: "Ontvanger of afzender ontbreekt." });
-  const inbox = store.inboxes.find(x => x.address === inbound.to && Date.now() < x.expiresAt);
-  if (!inbox) return res.status(404).json({ error: "Ontvanger bestaat niet of is verlopen." });
-
-  const message = {
-    id: crypto.randomUUID(),
-    inboxId: inbox.id,
-    from: inbound.from,
-    subject: inbound.subject || "(geen onderwerp)",
-    text: inbound.text || (inbound.html ? inbound.html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : ""),
-    receivedAt: Date.now(),
-    read: false
-  };
-  store.messages.push(message);
-  saveStore();
-  publish(inbox.id, "inbox", { type: "new", message: {
-    id: message.id, from: message.from, subject: message.subject,
-    preview: message.text.slice(0, 150), receivedAt: message.receivedAt, read: false
-  }});
-  res.json({ ok: true, messageId: message.id });
-});
-
-app.use(express.static(path.join(__dirname, "public")));
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: "Interne serverfout." });
-});
-
-app.listen(PORT, () => {
-  console.log(`SpamuraAI draait op http://localhost:${PORT}`);
-  console.log(`Domein ingesteld: ${DOMAIN}`);
-  console.log("Let op: echte inkomende mail vereist MX-records en een inbound e-mailprovider.");
-});
+require('dotenv').config();
+const express=require('express'),session=require('express-session'),SQLiteStore=require('connect-sqlite3')(session),Database=require('better-sqlite3'),bcrypt=require('bcryptjs'),crypto=require('crypto'),nodemailer=require('nodemailer'),rateLimit=require('express-rate-limit'),helmet=require('helmet'),multer=require('multer'),path=require('path'),fs=require('fs');
+const app=express(),PORT=Number(process.env.PORT||3000),dbFile=path.resolve(process.env.DATABASE_FILE||'./data/freddonl.sqlite');
+fs.mkdirSync(path.dirname(dbFile),{recursive:true});fs.mkdirSync(path.resolve('./uploads'),{recursive:true});
+const db=new Database(dbFile);db.pragma('journal_mode = WAL');db.exec(`
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'user',verified INTEGER NOT NULL DEFAULT 0,code_hash TEXT,code_expiry INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,name TEXT NOT NULL,sku TEXT,quantity INTEGER NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY,message TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+`);
+const log=(message)=>db.prepare('INSERT INTO activity(message) VALUES(?)').run(message);
+const secret=process.env.SESSION_SECRET;if(!secret||secret.length<32)console.warn('[WAARSCHUWING] Stel een SESSION_SECRET van minimaal 32 tekens in.');
+app.disable('x-powered-by');app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'","https://fonts.googleapis.com"],fontSrc:["'self'","https://fonts.gstatic.com"],scriptSrc:["'self'"],imgSrc:["'self'","data:"]}}}));
+app.use(express.json({limit:'1mb'}));app.use(express.urlencoded({extended:false}));
+app.use(session({store:new SQLiteStore({db:'sessions.sqlite',dir:path.resolve('./data')}),name:'freddonl.sid',secret:secret||crypto.randomBytes(48).toString('hex'),resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:1000*60*60*12}}));
+const limiter=rateLimit({windowMs:15*60*1000,limit:40,standardHeaders:true,legacyHeaders:false});app.use('/api/auth',limiter);
+const requireAuth=(req,res,next)=>req.session.user?next():res.status(401).json({error:'Log eerst in.'});
+const requireAdmin=(req,res,next)=>req.session.user?.role==='admin'?next():res.status(403).json({error:'Alleen beheerders hebben toegang.'});
+const mailer=process.env.SMTP_HOST?nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:String(process.env.SMTP_SECURE)==='true',auth:process.env.SMTP_USER?{user:process.env.SMTP_USER,pass:process.env.SMTP_PASS}:undefined}):null;
+const hashCode=c=>crypto.createHash('sha256').update(c).digest('hex');
+app.get('/api/health',(req,res)=>res.json({ok:true,bot:global.botReady===true,discordConfigured:!!(process.env.DISCORD_CLIENT_ID&&process.env.DISCORD_CLIENT_SECRET)}));
+app.post('/api/auth/register',async(req,res)=>{try{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');if(!/^\S+@\S+\.\S+$/.test(email)||password.length<10)return res.status(400).json({error:'Gebruik een geldig e-mailadres en minimaal 10 tekens voor je wachtwoord.'});if(db.prepare('SELECT id FROM users WHERE email=?').get(email))return res.status(409).json({error:'Dit e-mailadres bestaat al.'});const code=String(crypto.randomInt(0,1000000)).padStart(6,'0'),role=db.prepare('SELECT COUNT(*) n FROM users').get().n===0?'admin':'user';db.prepare('INSERT INTO users(email,password_hash,role,code_hash,code_expiry) VALUES(?,?,?,?,?)').run(email,await bcrypt.hash(password,12),role,hashCode(code),Date.now()+15*60*1000);if(!mailer){db.prepare('DELETE FROM users WHERE email=?').run(email);return res.status(503).json({error:'E-mailverificatie is nog niet ingesteld. Configureer SMTP op de backend.'})}await mailer.sendMail({from:process.env.MAIL_FROM||process.env.SMTP_USER,to:email,subject:'FREDDONL verificatiecode',text:'Je verificatiecode is '+code+'. Deze code verloopt over 15 minuten.'});log('Registratie gestart: '+email);res.json({message:'Verificatiecode verzonden. Controleer je e-mail.'})}catch(e){console.error(e);res.status(500).json({error:'Registreren is mislukt.'})}});
+app.post('/api/auth/verify',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),code=String(req.body.code||'');const u=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!u||!u.code_hash||u.code_expiry<Date.now()||u.code_hash!==hashCode(code))return res.status(400).json({error:'Code onjuist of verlopen.'});db.prepare('UPDATE users SET verified=1,code_hash=NULL,code_expiry=NULL WHERE id=?').run(u.id);log('E-mail geverifieerd: '+email);res.json({message:'E-mailadres geverifieerd. Je kunt nu inloggen.'})});
+app.post('/api/auth/login',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),u=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!u||!await bcrypt.compare(String(req.body.password||''),u.password_hash))return res.status(401).json({error:'E-mailadres of wachtwoord onjuist.'});if(!u.verified)return res.status(403).json({error:'Verifieer eerst je e-mailadres.'});req.session.regenerate(err=>{if(err)return res.status(500).json({error:'Sessie kon niet worden gestart.'});req.session.user={id:u.id,email:u.email,role:u.role};log('Ingelogd: '+u.email);res.json({user:req.session.user})})});
+app.get('/api/auth/me',(req,res)=>res.json({user:req.session.user||null}));
+app.post('/api/auth/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
+app.get('/auth/discord',(req,res)=>{if(!process.env.DISCORD_CLIENT_ID||!process.env.DISCORD_REDIRECT_URI)return res.status(503).send('Discord OAuth is niet geconfigureerd.');const state=crypto.randomBytes(24).toString('hex');req.session.oauthState=state;const u=new URL('https://discord.com/oauth2/authorize');u.searchParams.set('client_id',process.env.DISCORD_CLIENT_ID);u.searchParams.set('redirect_uri',process.env.DISCORD_REDIRECT_URI);u.searchParams.set('response_type','code');u.searchParams.set('scope','identify email');u.searchParams.set('state',state);res.redirect(u.toString())});
+app.get('/auth/discord/callback',async(req,res)=>{try{if(!req.query.code||!req.query.state||req.query.state!==req.session.oauthState)return res.status(400).send('Ongeldige OAuth-sessie.');delete req.session.oauthState;const token=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,client_secret:process.env.DISCORD_CLIENT_SECRET,grant_type:'authorization_code',code:req.query.code,redirect_uri:process.env.DISCORD_REDIRECT_URI})});const td=await token.json();if(!token.ok)throw Error('Discord token exchange mislukt');const ur=await fetch('https://discord.com/api/users/@me',{headers:{Authorization:'Bearer '+td.access_token}}),du=await ur.json();if(!du.email)return res.status(400).send('Discord heeft geen e-mailadres gedeeld.');let u=db.prepare('SELECT * FROM users WHERE email=?').get(du.email.toLowerCase());if(!u){const temp=crypto.randomBytes(32).toString('hex');const info=db.prepare('INSERT INTO users(email,password_hash,role,verified) VALUES(?,?,?,1)').run(du.email.toLowerCase(),await bcrypt.hash(temp,12),'user');u=db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid)}req.session.regenerate(err=>{if(err)return res.status(500).send('Sessie fout');req.session.user={id:u.id,email:u.email,role:u.role,discordId:du.id,discordUsername:du.username};res.redirect('/')})}catch(e){console.error(e);res.status(500).send('Discord login is mislukt.') }});
+app.get('/api/products',requireAuth,(req,res)=>res.json({products:db.prepare('SELECT * FROM products ORDER BY id DESC').all()}));
+app.post('/api/products',requireAuth,(req,res)=>{const {name,sku='',quantity=0,price=0}=req.body;if(!String(name||'').trim()||!Number.isInteger(Number(quantity))||Number(quantity)<0||!Number.isFinite(Number(price))||Number(price)<0)return res.status(400).json({error:'Controleer productnaam, aantal en prijs.'});const r=db.prepare('INSERT INTO products(name,sku,quantity,price) VALUES(?,?,?,?)').run(String(name).trim(),String(sku).slice(0,80),Number(quantity),Number(price));log('Product toegevoegd: '+name);res.json({id:r.lastInsertRowid})});
+app.put('/api/products/:id',requireAuth,(req,res)=>{const {name,sku='',quantity=0,price=0}=req.body;if(!String(name||'').trim()||!Number.isInteger(Number(quantity))||Number(quantity)<0||!Number.isFinite(Number(price))||Number(price)<0)return res.status(400).json({error:'Ongeldige productgegevens.'});const r=db.prepare('UPDATE products SET name=?,sku=?,quantity=?,price=? WHERE id=?').run(String(name).trim(),String(sku).slice(0,80),Number(quantity),Number(price),Number(req.params.id));if(!r.changes)return res.status(404).json({error:'Product niet gevonden.'});log('Product bijgewerkt: '+name);res.json({ok:true})});
+app.delete('/api/products/:id',requireAuth,(req,res)=>{const r=db.prepare('DELETE FROM products WHERE id=?').run(Number(req.params.id));if(!r.changes)return res.status(404).json({error:'Product niet gevonden.'});log('Product verwijderd: #'+req.params.id);res.json({ok:true})});
+app.get('/api/activity',requireAuth,(req,res)=>res.json({items:db.prepare('SELECT * FROM activity ORDER BY id DESC LIMIT 20').all()}));
+const upload=multer({dest:path.resolve('./uploads'),limits:{fileSize:10*1024*1024},fileFilter:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();cb(null,/^\.(txt|pdf|png|jpg|jpeg|zip|js|py|json|html|css|md)$/i.test(ext))}});
+app.post('/api/upload',requireAuth,upload.single('file'),(req,res)=>{if(!req.file)return res.status(400).json({error:'Geen toegestaan bestand geselecteerd.'});const safe=path.basename(req.file.originalname).replace(/[^a-zA-Z0-9._-]/g,'_'),dest=path.join(path.resolve('./uploads'),Date.now()+'-'+safe);fs.renameSync(req.file.path,dest);log('Bestand geüpload: '+safe);res.json({file:path.basename(dest)})});
+app.use(express.static(__dirname,{dotfiles:'deny',index:'index.html'}));app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'index.html')));
+app.listen(PORT,()=>console.log('FREDDONL backend draait op poort '+PORT));

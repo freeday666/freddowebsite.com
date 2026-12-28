@@ -1,95 +1,39 @@
-# SpamuraAI Temporary Mail
+# FREDDONL ULTIMATE
 
-Een zelfstandige Node.js-startversie met:
-- website voor tijdelijke e-mailadressen;
-- JSON-bestandsopslag (geen SQL-database nodig);
-- realtime inbox-updates via Server-Sent Events;
-- afgeschermde inboxen met toegangstokens;
-- inbound webhook endpoint voor echte e-mailberichten;
-- vaste startinbox `cbq93@spamuraai.com` die je eenmalig kunt claimen.
+Nederlandstalig Discord-community dashboard met Node.js backend en Discord-bot.
 
-## 1. Benodigdheden
+## Inbegrepen
+- Responsieve webinterface en accountdashboard.
+- Registratie met wachtwoordhashing en verplichte e-mailverificatie via SMTP.
+- Discord OAuth2-login (identify + email).
+- Sessies in SQLite, rate limiting en beveiligingsheaders.
+- Product-/voorraadbeheer met SQLite-opslag.
+- Activiteitenlog en beveiligde bestandsupload (maximaal 10 MB).
+- Discord.js-bot met /ping, /clear en /verifieer plus welkomstbericht.
+- Alternatieve Python-bot met /ping en /verifieer.
 
-Installeer Node.js 20 of hoger: https://nodejs.org/
+## Lokaal starten
+1. Installeer Node.js 20 of hoger.
+2. Voer `npm install` uit.
+3. Kopieer `.env.example` naar `.env` en vul de waarden in.
+4. Stel een unieke `SESSION_SECRET` van minimaal 32 tekens in.
+5. Configureer SMTP voordat je registratie gebruikt.
+6. Start het dashboard met `npm start` en open http://localhost:3000.
+7. Start in een tweede terminal de bot met `npm run bot`.
 
-## 2. Installeren op Windows
+## Discord instellen
+Maak een applicatie en bot in de Discord Developer Portal. Zet de bot in je server met de benodigde intents en permissies. Vul `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_VERIFIED_ROLE_ID` en optioneel `DISCORD_WELCOME_CHANNEL_ID` in. Voor OAuth2 voeg je exact de waarde van `DISCORD_REDIRECT_URI` toe aan de Redirects van je Discord-app.
 
-1. Pak de projectmap uit.
-2. Open de map `spamuraai` in Verkenner.
-3. Kopieer `.env.example` naar `.env`.
-4. Vul in `.env` twee lange, unieke geheimen in:
-   - `WEBHOOK_SECRET`
-   - `INITIAL_INBOX_KEY`
-5. Open een terminal in de projectmap en voer uit:
+## Deploy
+De website kan als statische bestanden gepubliceerd worden, maar de volledige functionaliteit vereist de Node.js-server. Host `server.js` en `bot.js` op een Node-host die continu processen ondersteunt. Configureer daar alle variabelen uit `.env.example`. De Discord-bot draait niet op GitHub Pages of een statische Netlify-site.
 
-```powershell
-npm install
-npm start
-```
+## Veiligheid
+- Zet nooit echte tokens, wachtwoorden of SMTP-gegevens in GitHub.
+- `.env` staat in `.gitignore`; gebruik uitsluitend server-side environment variables.
+- Wijzig de standaard secrets en beperk Discord-botpermissies tot wat nodig is.
+- De eerste geverifieerde registratie krijgt de adminrol. Registreer daarom op een privé/vertrouwde installatie voordat je de site openbaar maakt.
+- Uploadbestanden worden buiten de publieke webroot bewaard.
+- Maak back-ups van de SQLite-database en uploads.
 
-6. Open http://localhost:3000
-
-## 3. De startinbox openen
-
-Vul op de website de waarde van `INITIAL_INBOX_KEY` uit `.env` in. Hiermee claim je eenmalig `cbq93@spamuraai.com`. Het toegangstoken wordt in de huidige browsersessie bewaard. Wis de browsersessie niet voordat je het token veilig hebt opgeslagen; de startinbox kan niet opnieuw worden geclaimd.
-
-Voor nieuwe adressen klik je op **Nieuw adres**. Deze adressen zijn standaard 24 uur geldig.
-
-## 4. Echte e-mails ontvangen
-
-De app kan e-mails aannemen via:
-
-`POST https://JOUW-PUBLIEKE-DOMEIN/webhooks/inbound-email`
-
-Vereiste header:
-
-`x-spamuraai-webhook-secret: DEZELFDE_WAARDE_ALS_WEBHOOK_SECRET`
-
-Verwachte JSON-velden:
-
-```json
-{
-  "to": "cbq93@spamuraai.com",
-  "from": "afzender@example.com",
-  "subject": "Testbericht",
-  "text": "Dit is een echte testmail."
-}
-```
-
-De webhook is een generieke adapter. Bij een provider met een andere payload moet je de veldnamen in `parseInbound()` in `server.js` aanpassen aan de documentatie van die provider.
-
-**Belangrijk:** alleen de app starten is niet genoeg om echte e-mails te ontvangen. Je moet:
-1. een inbound e-mailprovider kiezen die inkomende mail en webhooks ondersteunt;
-2. bij die provider `spamuraai.com` toevoegen en verifiëren;
-3. de door die provider opgegeven MX-records invoeren bij de DNS-beheerder van je domein;
-4. de webhook op het publieke HTTPS-adres instellen;
-5. dezelfde geheime webhookwaarde configureren;
-6. een echte testmail sturen en controleren of deze in de inbox verschijnt.
-
-Zolang je geen toegang hebt tot de DNS-instellingen van `spamuraai.com`, kun je deze DNS-stap nog niet uitvoeren. Vraag de domeineigenaar of beheerder om toegang of om de records voor je toe te voegen.
-
-## 5. Veiligheid en productie
-
-- Gebruik HTTPS voor publiek gebruik.
-- Gebruik sterke, unieke secrets.
-- Beperk toegang tot de `.env`- en `data`-map.
-- Maak back-ups van `data/store.json`.
-- Configureer rate limiting, monitoring, retentie en malware-scanning voordat je dit publiek aanbiedt.
-- De huidige versie slaat berichttekst op in JSON. Het is een functionele starter, geen volledig geharde publieke e-maildienst.
-- HTML-e-mail wordt in deze starter niet als actieve HTML weergegeven; de backend bewaart een tekstweergave.
-- Bij een restart blijven inboxen en berichten in `data/store.json` bewaard.
-
-## 6. API-overzicht
-
-- `GET /api/health` — backendstatus
-- `POST /api/inboxes` — nieuw tijdelijk adres
-- `POST /api/inboxes/claim-initial` — claim de startinbox
-- `GET /api/inbox` — berichtenlijst (Bearer-token)
-- `GET /api/messages/:id` — bericht openen (Bearer-token)
-- `DELETE /api/messages/:id` — bericht verwijderen (Bearer-token)
-- `GET /api/events?token=...` — realtime events
-- `POST /webhooks/inbound-email` — inbound e-mail webhook
-
-## Base44
-
-Deze bestanden zijn een zelfstandige Node.js-app en worden niet automatisch naar Base44 geüpload. Base44 heeft een eigen projectstructuur en backendmogelijkheden; je kunt de README en bronbestanden gebruiken als implementatiebasis, maar de Node-server draait niet automatisch binnen Base44.
+## Bekende grenzen van deze eerste release
+Discord OAuth maakt een FREDDONL-account aan of logt in op basis van het Discord-e-mailadres; automatische Discord-roltoekenning gebeurt via het botcommando /verifieer. De uploadmodule is een eenvoudige beveiligde uploadinbox, geen volledige remote serverbestandsbrowser. Voor meerdere beheerders, tickets, uitgebreide moderatie, GitHub-commits vanuit het dashboard en realtime consolebeheer zijn aanvullende backendmodules nodig.
