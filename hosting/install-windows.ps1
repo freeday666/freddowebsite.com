@@ -15,6 +15,18 @@ $rng.GetBytes($bytes)
 $rng.Dispose()
 $token = [Convert]::ToBase64String($bytes).Replace('+','-').Replace('/','_').TrimEnd('=')
 Set-EnvValue "HOST_AGENT_TOKEN" $token
+$secretBytes = New-Object byte[] 48
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($secretBytes)
+$rng.Dispose()
+$sessionSecret = [Convert]::ToBase64String($secretBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
+Set-EnvValue "SESSION_SECRET" $sessionSecret
+$botKeyBytes = New-Object byte[] 48
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($botKeyBytes)
+$rng.Dispose()
+$botEncryptionKey = [Convert]::ToBase64String($botKeyBytes).Replace('+','-').Replace('/','_').TrimEnd('=')
+Set-EnvValue "BOT_TOKEN_ENCRYPTION_KEY" $botEncryptionKey
 Set-EnvValue "HOST_AGENT_PORT" "3011"
 Set-EnvValue "HOST_AGENT_BIND" "127.0.0.1"
 Set-EnvValue "HOST_ROOT" "./hosting-data/instances"
@@ -43,6 +55,7 @@ npm install
 Write-Host "`nFREDDO HOSTING is voorbereid!" -ForegroundColor Green
 Write-Host "Host token: $token" -ForegroundColor Yellow
 Write-Host "Bewaar deze token veilig; deel hem nooit."
+Write-Host "SESSION_SECRET en BOT_TOKEN_ENCRYPTION_KEY zijn veilig gegenereerd in .env."
 Write-Host "Start de host-agent met: node hosting/agent.js"
 Write-Host "Open: http://127.0.0.1:3011"
 Write-Host "FiveM gebruikt TCP en UDP op de gamepoort (standaard 30120)."
