@@ -1,17 +1,18 @@
 {
-  "name": "freddonl-ultimate",
-  "version": "1.1.0",
+  "name": "freddonl-ultimate-panel",
+  "version": "2.0.0",
   "private": true,
-  "description": "FREDDONL dashboard en FREDDO HOSTING voor lokale FiveM- en botservers",
+  "description": "FREDDONL Ultimate webpanel met Discord-hosting en credits shop",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "bot": "node bot.js",
     "host": "node hosting/agent.js",
     "host:install:windows": "powershell -ExecutionPolicy Bypass -File hosting/install-windows.ps1",
     "dev": "node --watch server.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.8.1",
