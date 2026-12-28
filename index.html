@@ -1,96 +1,14 @@
 <!doctype html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090a12">
-  <meta name="description" content="FREDDONL — jouw commandocentrum voor Discord, voorraad en hosting.">
-  <title>FREDDONL — Control Center</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-<div class="shell">
-  <aside class="sidebar">
-    <a class="brand" href="/" aria-label="FREDDONL home"><span class="brand-mark">F</span><span class="brand-name">FREDDONL<small>ULTIMATE CONTROL</small></span></a>
-    <div class="workspace-pill"><span class="workspace-avatar">F</span><span><b>Mijn werkruimte</b><small>Personal workspace</small></span><i class="live-dot"></i></div>
-    <div class="side-label">WERKRUIMTE</div>
-    <button class="nav active" data-page="overview"><span class="nav-icon">⌂</span><span>Overzicht</span><kbd>01</kbd></button>
-    <button class="nav" data-page="stock"><span class="nav-icon">▤</span><span>Voorraad & producten</span><kbd>02</kbd></button>
-    <button class="nav" data-page="discord"><span class="nav-icon">◎</span><span>Discord koppeling</span><kbd>03</kbd></button>
-    <button class="nav" data-page="files"><span class="nav-icon">▧</span><span>Bestanden</span><kbd>04</kbd></button>
-    <button class="nav" data-page="settings"><span class="nav-icon">⚙</span><span>Instellingen</span><kbd>05</kbd></button>
-    <div class="side-label side-label-lower">SNEL NAAR</div>
-    <a class="nav nav-link" href="/freddo-hosting.html"><span class="nav-icon">⌘</span><span>FREDDO Hosting</span><span class="external">↗</span></a>
-    <a class="nav nav-link" href="https://github.com/freeday666/freddowebsite.com" target="_blank" rel="noopener"><span class="nav-icon">⌘</span><span>GitHub repository</span><span class="external">↗</span></a>
-    <div class="sidebar-bottom"><span class="status-orb"></span><span id="apiState">API controleren…</span><span class="version">v1.2</span></div>
-  </aside>
-  <main class="main">
-    <header class="topbar">
-      <div class="mobile-brand"><span class="brand-mark">F</span><b>FREDDONL</b></div>
-      <div class="breadcrumb"><span>FREDDONL</span><i>/</i><b id="pageTitle">Overzicht</b></div>
-      <div class="user-area"><span class="top-status"><i></i> SECURE SESSION</span><span class="user-avatar">F</span><span id="userLabel">Niet ingelogd</span><button class="btn ghost small" id="logoutBtn" hidden>Uitloggen</button></div>
-    </header>
-
-    <section id="authPanel" class="auth-wrap">
-      <div class="auth-showcase">
-        <div class="showcase-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DIGITAL COMMAND CENTER</div>
-          <h1>Alles wat je bouwt.<br><span>Één plek.</span></h1>
-          <p>Beheer je community, voorraad en hosting vanuit een krachtig dashboard. Snel, overzichtelijk en helemaal FREDDO.</p>
-          <div class="showcase-points"><span><i>✓</i> Live dashboard</span><span><i>✓</i> Discord-integratie</span><span><i>✓</i> Hostingbeheer</span></div>
-          <div class="showcase-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">F<span>.</span></div><div class="orbit-chip chip-a">LIVE SYSTEM</div><div class="orbit-chip chip-b"><i></i> ALL SYSTEMS GO</div></div>
-        </div>
-      </div>
-      <div class="auth-side">
-        <div class="auth-card">
-          <div class="auth-card-top"><div class="mini-mark">F</div><span class="eyebrow">MEMBER ACCESS</span><span class="secure-label">● SECURE</span></div>
-          <h2>Welkom <span>terug.</span></h2>
-          <p class="muted">Log in op je FREDDONL-account om verder te gaan.</p>
-          <div class="tabs"><button class="tab active" data-auth="login">Inloggen</button><button class="tab" data-auth="register">Account maken</button></div>
-          <form id="authForm">
-            <label>E-mailadres<div class="input-wrap"><span>✉</span><input name="email" type="email" autocomplete="email" required placeholder="jij@voorbeeld.nl"></div></label>
-            <label>Wachtwoord<div class="input-wrap"><span>⌑</span><input name="password" type="password" minlength="10" autocomplete="current-password" required placeholder="Minimaal 10 tekens"></div></label>
-            <label id="codeLabel" hidden>Verificatiecode<div class="input-wrap"><span>⌗</span><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-cijferige code"></div></label>
-            <button class="btn primary full auth-submit" id="authSubmit">Inloggen <span>→</span></button>
-          </form>
-          <div class="auth-divider"><span>OF GA VERDER MET</span></div>
-          <button class="btn discord full" id="discordLogin"><span class="discord-mark">◉</span> Doorgaan met Discord</button>
-          <p class="tiny muted auth-message" id="authMessage">Door verder te gaan ga je akkoord met verantwoord gebruik.</p>
-        </div>
-        <div class="auth-foot">© 2026 FREDDONL <span>•</span> BUILT FOR YOUR NEXT LEVEL</div>
-      </div>
-    </section>
-
-    <section id="appPanel" hidden>
-      <div id="overviewPage" class="page">
-        <div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONTROL CENTER / OVERVIEW</div><h1>Jouw commandocentrum<span>.</span></h1><p class="muted">Goed dat je er bent. Dit is wat er speelt binnen jouw werkruimte.</p></div><a class="btn primary" href="/freddo-hosting.html">Open FREDDO Hosting <span>↗</span></a></div>
-        <div class="hero">
-          <div class="hero-content"><div class="hero-tag"><i></i> SYSTEM OVERVIEW</div><h2>Make things<br><span>happen.</span></h2><p>Alles verbonden. Alles onder controle. Beheer je digitale wereld vanuit één centrale plek.</p><a class="hero-link" href="/freddo-hosting.html">Ontdek hostingbeheer <b>→</b></a></div>
-          <div class="hero-visual" aria-hidden="true"><div class="visual-ring ring-1"></div><div class="visual-ring ring-2"></div><div class="visual-ring ring-3"></div><div class="visual-core">F<span>.</span></div><div class="visual-label label-top">FREDDO / CORE</div><div class="visual-label label-bottom"><i></i> CONNECTION ACTIVE</div></div>
-          <div class="hero-grid"></div>
-        </div>
-        <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h3>Jouw statistieken</h3></div><span class="updated-label"><i></i> LIVE OVERZICHT</span></div>
-        <div class="stats">
-          <article class="stat"><div class="stat-top"><span>API STATUS</span><span class="stat-icon">⌁</span></div><strong id="apiMetric">—</strong><small>Backend verbinding</small><div class="stat-track"><i class="track-green"></i></div></article>
-          <article class="stat"><div class="stat-top"><span>PRODUCTEN</span><span class="stat-icon">▤</span></div><strong id="productMetric">0</strong><small>In jouw voorraad</small><div class="stat-track"><i class="track-red"></i></div></article>
-          <article class="stat"><div class="stat-top"><span>DISCORD BOT</span><span class="stat-icon">◎</span></div><strong id="botMetric">Niet gekoppeld</strong><small>Bot gateway status</small><div class="stat-track"><i class="track-purple"></i></div></article>
-        </div>
-        <div class="dashboard-grid">
-          <div class="panel activity-panel"><div class="panel-head"><div><div class="eyebrow">RECENT ACTIVITY</div><h3>Recente gebeurtenissen</h3></div><button class="btn ghost small" id="refreshBtn">↻ Vernieuwen</button></div><div id="activityList" class="activity"><p class="muted">Nog geen gebeurtenissen.</p></div></div>
-          <div class="panel quick-panel"><div class="eyebrow">QUICK ACCESS</div><h3>Direct aan de slag</h3><a class="quick-link" href="/freddo-hosting.html"><span class="quick-icon">⌘</span><span><b>FREDDO Hosting</b><small>Beheer bots en trial</small></span><i>↗</i></a><button class="quick-link" data-page-link="stock"><span class="quick-icon">▤</span><span><b>Voorraad beheren</b><small>Bekijk je producten</small></span><i>→</i></button><button class="quick-link" data-page-link="discord"><span class="quick-icon">◎</span><span><b>Discord verbinden</b><small>Controleer je integratie</small></span><i>→</i></button></div>
-        </div>
-      </div>
-      <div id="stockPage" class="page" hidden><div class="page-intro"><div class="eyebrow">MANAGEMENT / INVENTORY</div><h1>Voorraadbeheer<span>.</span></h1><p class="muted">Beheer je producten, aantallen en prijzen op één plek.</p></div><div class="panel"><div class="panel-head"><div><div class="eyebrow">PRODUCT DATABASE</div><h3>Voorraad & producten</h3></div><button class="btn primary small" id="addProduct">+ Product toevoegen</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Aantal</th><th>Prijs</th><th>Acties</th></tr></thead><tbody id="productsBody"><tr><td colspan="5" class="muted">Laden…</td></tr></tbody></table></div></div></div>
-      <div id="discordPage" class="page" hidden><div class="page-intro"><div class="eyebrow">INTEGRATIONS / DISCORD</div><h1>Discord connect<span>.</span></h1><p class="muted">Verbind je account en controleer de status van je community-integratie.</p></div><div class="panel"><div class="eyebrow">DISCORD INTEGRATIE</div><h3>Community verbinding</h3><p class="muted">Koppel Discord OAuth voor accountlogin. Je FREDDO-bots beheer je vanuit het hostingdashboard.</p><div class="actions"><button class="btn discord" id="discordConnect">◉ Discord-account koppelen</button><button class="btn ghost" id="botCheck">↻ Botstatus controleren</button></div><pre id="discordStatus">Status wordt geladen…</pre><a class="text-link" href="/freddo-hosting.html">Open FREDDO Hosting →</a></div></div>
-      <div id="filesPage" class="page" hidden><div class="page-intro"><div class="eyebrow">WORKSPACE / FILES</div><h1>Bestanden<span>.</span></h1><p class="muted">Upload projectbestanden naar je beveiligde backend.</p></div><div class="panel"><div class="eyebrow">BESTANDSBEHEER</div><h3>Uploads</h3><p class="muted">Upload projectbestanden. Uploads zijn alleen beschikbaar na inloggen.</p><form id="uploadForm" class="upload"><input type="file" name="file" required><button class="btn primary">Upload bestand <span>↑</span></button></form><div id="uploadResult" class="muted tiny"></div></div></div>
-      <div id="settingsPage" class="page" hidden><div class="page-intro"><div class="eyebrow">PREFERENCES / ACCOUNT</div><h1>Instellingen<span>.</span></h1><p class="muted">Jouw account- en werkruimtegegevens.</p></div><div class="panel"><div class="eyebrow">ACCOUNT DETAILS</div><h3>Accountinformatie</h3><p id="accountInfo" class="muted">Accountinformatie wordt geladen.</p><p class="tiny muted">Geheime tokens en SMTP-wachtwoorden worden nooit in deze website getoond of opgeslagen.</p></div></div>
-    </section>
-    <footer><span class="footer-brand">FREDDONL</span><span>•</span> ULTIMATE CONTROL CENTER <span class="footer-right">DESIGNED TO MOVE YOU FORWARD</span></footer>
-  </main>
-</div>
-<div id="toast" role="status" aria-live="polite"></div><script src="/app.js" defer></script>
-</body></html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a12"><title>FREDDONL — Ultimate Panel</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head>
+<body><div class="glow glow-a"></div><div class="glow glow-b"></div>
+<div id="auth" class="auth-screen"><section class="auth-brand"><div class="logo">F<span>.</span></div><div class="eyebrow">FREDDONL / ULTIMATE</div><h1>Jouw digitale wereld.<br><em>Één controlepaneel.</em></h1><p>Beheer Discord-bots, credits, hosting en aankopen vanuit één veilige omgeving.</p><div class="feature-pills"><span>✦ Discord hosting</span><span>✦ Credits shop</span><span>✦ Live dashboard</span></div></section>
+<section class="auth-card"><div class="brand-small">FREDDONL <b>CONTROL</b></div><h2 id="authTitle">Welkom terug.</h2><p id="authSub">Log in om je panel te openen.</p><div class="tabs"><button class="tab active" data-mode="login">Inloggen</button><button class="tab" data-mode="register">Registreren</button><button class="tab" data-mode="verify">Verifiëren</button></div><form id="authForm"><label>E-mailadres<input id="email" type="email" autocomplete="email" required placeholder="jij@voorbeeld.nl"></label><label>Wachtwoord<input id="password" type="password" minlength="10" autocomplete="current-password" required placeholder="Minimaal 10 tekens"></label><label id="codeWrap" hidden>Verificatiecode<input id="code" inputmode="numeric" maxlength="6" placeholder="6-cijferige code"></label><button class="btn primary full" id="authSubmit">Inloggen →</button></form><a class="discord-link" href="/auth/discord">◉ Doorgaan met Discord</a><p id="authMessage" class="message" aria-live="polite"></p><small>Registratie vereist e-mailverificatie via SMTP.</small></section></div>
+<div id="panel" class="layout" hidden><aside class="sidebar"><a class="brand-small" href="/">FREDDONL <b>ULTIMATE</b></a><div class="profile"><div class="avatar">F</div><div><b id="userEmail">Account</b><small id="userRole">Gebruiker</small></div><span class="online-dot"></span></div><div class="nav-title">PANEL</div><button class="nav active" data-view="overview">◈ <span>Overzicht</span></button><button class="nav" data-view="bots">◎ <span>Discord bots</span></button><button class="nav" data-view="shop">✦ <span>Credits shop</span></button><button class="nav" data-view="wallet">◉ <span>Credits & transacties</span></button><button class="nav" data-view="codes">⌁ <span>Code inwisselen</span></button><button class="nav" data-view="account">⚙ <span>Account</span></button><div class="sidebar-bottom"><span class="online-dot"></span> Backend verbonden <button id="logout" class="logout">Uitloggen ↗</button></div></aside>
+<main class="main"><header class="topbar"><div><div class="eyebrow">CONTROL CENTER</div><h2 id="viewTitle">Overzicht</h2></div><div class="top-actions"><div class="wallet-chip">✦ <b id="topCredits">0</b> credits</div><button id="reload" class="btn ghost">↻ Vernieuwen</button></div></header>
+<section class="view" id="view-overview"><div class="welcome"><div><div class="eyebrow">WELCOME BACK</div><h1>Alles onder <em>controle.</em></h1><p>Dit is jouw FREDDONL commandocentrum.</p></div><div class="hero-mark">F<span>.</span></div></div><div class="metrics"><article class="metric"><small>CREDIT SALDO</small><strong id="metricCredits">0</strong><span>Beschikbaar om te besteden</span></article><article class="metric"><small>DISCORD BOTS</small><strong id="metricBots">0 / 1</strong><span id="metricBotState">Actieve instanties</span></article><article class="metric"><small>HOSTINGSTATUS</small><strong id="metricTrial">Niet gestart</strong><span>Proefperiode / verlenging</span></article></div><div class="columns"><article class="card"><div class="card-head"><div><div class="eyebrow">QUICK ACTIONS</div><h3>Snel starten</h3></div></div><div class="quick-grid"><button data-go="bots">＋ Bot toevoegen</button><button data-go="shop">✦ Credits uitgeven</button><button data-go="wallet">◉ Transacties bekijken</button><button data-go="codes">⌁ Code claimen</button></div></article><article class="card"><div class="eyebrow">ACCOUNT STATUS</div><h3>Jouw abonnement</h3><p id="trialInfo">Je hostingperiode start bij het toevoegen van je eerste bot.</p><p id="discordInfo" class="muted">Discord niet gekoppeld.</p><a class="text-link" href="/auth/discord">Discord account koppelen →</a></article></div></section>
+<section class="view" id="view-bots" hidden><div class="page-heading"><div><div class="eyebrow">DISCORD / INSTANCES</div><h1>Botbeheer<span>.</span></h1><p>Voeg je bot toe en beheer hem vanuit dit paneel.</p></div></div><div class="columns"><article class="card"><div class="eyebrow">NIEUWE INSTANCE</div><h3>Discord bot toevoegen</h3><form id="botForm"><label>Botnaam<input id="botName" maxlength="40" required placeholder="Mijn Discord bot"></label><label>Bot-token<input id="botToken" type="password" required autocomplete="off" placeholder="Plak je Discord bot-token"></label><button class="btn primary full">Bot starten →</button></form><p class="hint">Je token wordt versleuteld opgeslagen. Deel hem nooit met anderen.</p><p id="botMessage" class="message"></p></article><article class="card"><div class="eyebrow">YOUR INSTANCES</div><h3>Jouw bots</h3><div id="botList" class="stack">Laden…</div></article></div></section>
+<section class="view" id="view-shop" hidden><div class="page-heading"><div><div class="eyebrow">FREDDO STORE</div><h1>Credits shop<span>.</span></h1><p>Koop extra hostingmogelijkheden met je verdiende credits.</p></div><div class="wallet-large">✦ <b id="shopCredits">0</b><small>credits beschikbaar</small></div></div><div id="shopList" class="shop-grid">Shop laden…</div><div class="hint">Credits verdienen: gebruik <code>!daily</code> in je gekoppelde Discord-bot voor 10 credits per 24 uur, of wissel een claimcode in.</div></section>
+<section class="view" id="view-wallet" hidden><div class="page-heading"><div><div class="eyebrow">WALLET / LEDGER</div><h1>Credits & transacties<span>.</span></h1><p>Bekijk alle bij- en afschrijvingen op je account.</p></div></div><article class="card"><div class="card-head"><h3>Transactiegeschiedenis</h3><b id="walletBalance">0 credits</b></div><div id="ledger" class="ledger">Laden…</div></article></section>
+<section class="view" id="view-codes" hidden><div class="page-heading"><div><div class="eyebrow">REWARDS</div><h1>Code inwisselen<span>.</span></h1><p>Wissel een FREDDO-code in voor credits.</p></div></div><article class="card narrow"><form id="claimForm"><label>Claimcode<input id="claimCode" required placeholder="FREDDO-XXXXXXXXXXXX"></label><button class="btn primary full">Credits claimen →</button></form><p id="claimMessage" class="message"></p><div id="adminCodes" hidden><hr><div class="eyebrow">ADMIN ONLY</div><h3>Nieuwe codes genereren</h3><form id="codeForm"><label>Credits per code<input id="codeCredits" type="number" min="1" max="100000" value="100" required></label><label>Aantal codes<input id="codeCount" type="number" min="1" max="50" value="1" required></label><button class="btn ghost full">Genereer codes</button></form><textarea id="newCodes" readonly placeholder="Codes verschijnen hier"></textarea></div></article></section>
+<section class="view" id="view-account" hidden><div class="page-heading"><div><div class="eyebrow">ACCOUNT</div><h1>Instellingen<span>.</span></h1><p>Jouw accountgegevens en verbindingen.</p></div></div><article class="card narrow"><h3>Accountinformatie</h3><p id="accountEmail"></p><p id="accountRole" class="muted"></p><a class="discord-link" href="/auth/discord">◉ Discord verbinden</a></article></section>
+<footer>FREDDONL ULTIMATE <span>•</span> SECURE CONTROL PANEL</footer></main></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script src="/app.js" defer></script></body></html>
