@@ -10,7 +10,9 @@ function Set-EnvValue([string]$key,[string]$value) {
   if ($script:envText -notmatch "(?m)^$key=") { $script:envText += "`r`n$key=$value" }
 }
 $bytes = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
 $token = [Convert]::ToBase64String($bytes).Replace('+','-').Replace('/','_').TrimEnd('=')
 Set-EnvValue "HOST_AGENT_TOKEN" $token
 Set-EnvValue "HOST_AGENT_PORT" "3011"
